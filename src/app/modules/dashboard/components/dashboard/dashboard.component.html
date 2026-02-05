@@ -1,0 +1,112 @@
+<div class="dashboard">
+  <h1>Dashboard</h1>
+  
+  <div class="loading-container" *ngIf="loading">
+    <div class="spinner"></div>
+  </div>
+
+  <div *ngIf="!loading">
+    <div class="grid grid-cols-4 mb-4">
+      <app-kpi-card
+        title="Total Events"
+        [value]="totalEvents"
+        icon="event"
+        color="blue"
+      ></app-kpi-card>
+
+      <app-kpi-card
+        title="Tickets Sold"
+        [value]="ticketsSold"
+        icon="confirmation_number"
+        color="green"
+      ></app-kpi-card>
+
+      <app-kpi-card
+        title="Total Revenue"
+        [value]="totalRevenue"
+        icon="attach_money"
+        color="purple"
+        [isCurrency]="true"
+      ></app-kpi-card>
+
+      <app-kpi-card
+        title="Active Reservations"
+        [value]="activeReservations"
+        icon="receipt_long"
+        color="pink"
+      ></app-kpi-card>
+    </div>
+
+    <div class="grid grid-cols-2 mb-4">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Recent Events</h3>
+        </div>
+        <div class="card-body">
+          <table class="table" *ngIf="recentEvents.length > 0">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Tickets</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let event of recentEvents">
+                <td>{{ event.title }}</td>
+                <td>{{ event.startDate | date:'short' }}</td>
+                <td>
+                  <span class="badge" [ngClass]="{
+                    'badge-success': event.status === 'PUBLISHED',
+                    'badge-warning': event.status === 'DRAFT',
+                    'badge-danger': event.status === 'CANCELLED'
+                  }">{{ event.status }}</span>
+                </td>
+                <td>{{ event.availableTickets }}/{{ event.totalTickets }}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="empty-state" *ngIf="recentEvents.length === 0">
+            <p>No events found</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Recent Reservations</h3>
+        </div>
+        <div class="card-body">
+          <table class="table" *ngIf="recentReservations.length > 0">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let reservation of recentReservations">
+                <td>{{ reservation.id.substring(0, 8) }}...</td>
+                <td>{{ reservation.createdAt | date:'short' }}</td>
+                <td>
+                  <span class="badge" [ngClass]="{
+                    'badge-success': reservation.status === 'CONFIRMED',
+                    'badge-warning': reservation.status === 'PENDING',
+                    'badge-danger': reservation.status === 'CANCELLED'
+                  }">{{ reservation.status }}</span>
+                </td>
+                <td>\${{ reservation.totalAmount }}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="empty-state" *ngIf="recentReservations.length === 0">
+            <p>No reservations found</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
