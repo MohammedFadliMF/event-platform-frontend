@@ -1,0 +1,44 @@
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">
+      <span class="material-icons logo-icon">event_note</span>
+      <span class="logo-text">Event Platform</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a
+      *ngFor="let item of filteredMenuItems"
+      [routerLink]="item.route"
+      routerLinkActive="active"
+      class="nav-item"
+    >
+      <span class="material-icons">{{ item.icon }}</span>
+      <span class="nav-label">{{ item.label }}</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-info" *ngIf="authService.isLoggedIn()">
+      <span class="material-icons">account_circle</span>
+      <div class="user-details">
+        <div class="user-name">User Profile</div>
+        <div class="user-role" *ngIf="authService.isAdmin()">
+          <span class="badge badge-purple">ADMIN</span>
+        </div>
+        <div
+          class="user-role"
+          *ngIf="authService.isOrganizer() && !authService.isAdmin()"
+        >
+          <span class="badge badge-info">ORGANIZER</span>
+        </div>
+        <div
+          class="user-role"
+          *ngIf="!authService.isAdmin() && !authService.isOrganizer()"
+        >
+          <span class="badge badge-success">USER</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</aside>
