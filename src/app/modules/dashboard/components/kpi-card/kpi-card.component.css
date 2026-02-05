@@ -1,0 +1,77 @@
+.kpi-card {
+  background: var(--card-background);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-gray);
+  transition: all 0.2s ease;
+}
+
+.kpi-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.kpi-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kpi-card-blue .kpi-icon {
+  background-color: var(--primary-blue-light);
+}
+
+.kpi-card-blue .material-icons {
+  color: var(--primary-blue);
+  font-size: 32px;
+}
+
+.kpi-card-green .kpi-icon {
+  background-color: #dcfce7;
+}
+
+.kpi-card-green .material-icons {
+  color: var(--success-green);
+  font-size: 32px;
+}
+
+.kpi-card-purple .kpi-icon {
+  background-color: #f3e8ff;
+}
+
+.kpi-card-purple .material-icons {
+  color: var(--purple);
+  font-size: 32px;
+}
+
+.kpi-card-pink .kpi-icon {
+  background-color: #fce7f3;
+}
+
+.kpi-card-pink .material-icons {
+  color: var(--pink);
+  font-size: 32px;
+}
+
+.kpi-content {
+  flex: 1;
+}
+
+.kpi-title {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+
+.kpi-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
