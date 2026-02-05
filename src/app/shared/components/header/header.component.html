@@ -1,0 +1,48 @@
+<header class="header">
+  <div class="header-left">
+    <div class="search-box">
+      <span class="material-icons search-icon">search</span>
+      <input
+        type="text"
+        placeholder="Search events..."
+        [(ngModel)]="searchQuery"
+        (keyup.enter)="onSearch()"
+        class="search-input"
+      />
+    </div>
+  </div>
+
+  <div class="header-right">
+    <button class="icon-btn" title="Notifications">
+      <span class="material-icons">notifications</span>
+      <span class="badge-dot"></span>
+    </button>
+
+    <div class="user-menu" *ngIf="authService.isLoggedIn()">
+      <div class="user-avatar">
+        <span class="material-icons">account_circle</span>
+      </div>
+      <div class="user-info-header">
+        <div class="user-name-header">{{ userProfile?.firstName || 'User' }} {{ userProfile?.lastName || '' }}</div>
+        <div class="user-email">{{ userProfile?.email }}</div>
+      </div>
+      <button class="btn btn-secondary btn-sm" (click)="logout()">
+        <span class="material-icons">logout</span>
+        Logout
+      </button>
+    </div>
+
+    <div *ngIf="!authService.isLoggedIn()">
+      <button class="btn btn-primary" (click)="login()">
+        <span class="material-icons">login</span>
+        Login
+      </button>
+    </div>
+
+    <div class="role-badge" *ngIf="authService.isLoggedIn()">
+      <span class="badge badge-purple" *ngIf="authService.isAdmin()">ADMIN</span>
+      <span class="badge badge-info" *ngIf="authService.isOrganizer() && !authService.isAdmin()">ORGANIZER</span>
+      <span class="badge badge-success" *ngIf="!authService.isAdmin() && !authService.isOrganizer()">USER</span>
+    </div>
+  </div>
+</header>
