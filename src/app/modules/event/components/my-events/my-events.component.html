@@ -1,0 +1,88 @@
+<div class="my-events-container">
+  <div class="page-header">
+    <h1>My Events</h1>
+    <button class="btn btn-primary" (click)="createEvent()">
+      <span class="material-icons">add</span>
+      Create New Event
+    </button>
+  </div>
+
+  <div class="loading-container" *ngIf="loading">
+    <div class="spinner"></div>
+  </div>
+
+  <div *ngIf="!loading && events.length > 0">
+    <div class="events-table-card card">
+      <table class="table">
+        <thead>
+        <tr>
+          <th>Event Title</th>
+          <th>Category</th>
+          <th>Date</th>
+          <th>Status</th>
+          <th>Tickets</th>
+          <th>Price</th>
+          <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let event of events">
+          <td>
+            <div class="event-title" (click)="viewEvent(event.id)">
+              {{ event.title }}
+            </div>
+          </td>
+          <td>
+            <span class="badge badge-info">{{ event.category.name }}</span>
+          </td>
+          <td>{{ event.startDate | date:'short' }}</td>
+          <td>
+              <span class="badge" [ngClass]="getStatusClass(event.status)">
+                {{ event.status }}
+              </span>
+          </td>
+          <td>
+            <div class="ticket-info-cell">
+              <span>{{ event.availableTickets }} / {{ event.totalTickets }}</span>
+              <div class="mini-progress">
+                <div class="mini-progress-fill"
+                     [style.width.%]="((event.totalTickets - event.availableTickets) / event.totalTickets) * 100">
+                </div>
+              </div>
+            </div>
+          </td>
+          <td class="price-cell">${{ event.price }}</td>
+          <td>
+            <div class="action-buttons">
+              <button class="btn-icon" (click)="viewEvent(event.id)" title="View">
+                <span class="material-icons">visibility</span>
+              </button>
+              <button class="btn-icon" (click)="editEvent(event.id)" title="Edit">
+                <span class="material-icons">edit</span>
+              </button>
+              <button class="btn-icon" (click)="viewReservations(event.id)" title="Reservations">
+                <span class="material-icons">receipt_long</span>
+              </button>
+              <button class="btn-icon btn-danger" (click)="deleteEvent(event)" title="Delete">
+                <span class="material-icons">delete</span>
+              </button>
+            </div>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="empty-state" *ngIf="!loading && events.length === 0">
+    <div class="empty-state-icon">
+      <span class="material-icons">event_busy</span>
+    </div>
+    <h2 class="empty-state-title">No Events Yet</h2>
+    <p class="empty-state-description">You haven't created any events. Start by creating your first event!</p>
+    <button class="btn btn-primary" (click)="createEvent()">
+      <span class="material-icons">add</span>
+      Create Your First Event
+    </button>
+  </div>
+</div>

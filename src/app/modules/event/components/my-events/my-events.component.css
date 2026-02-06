@@ -1,0 +1,82 @@
+.my-events-container {
+  max-width: 1400px;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.events-table-card {
+  overflow-x: auto;
+}
+
+.event-title {
+  font-weight: 600;
+  color: var(--primary-blue);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.event-title:hover {
+  color: var(--primary-blue-dark);
+  text-decoration: underline;
+}
+
+.ticket-info-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mini-progress {
+  width: 80px;
+  height: 4px;
+  background-color: var(--border-gray);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.mini-progress-fill {
+  height: 100%;
+  background-color: var(--primary-blue);
+  transition: width 0.3s ease;
+}
+
+.price-cell {
+  font-weight: 600;
+  color: var(--primary-blue);
+}
+
+.action-buttons {
+  display: flex;
+  gap: 4px;
+}
+
+.btn-icon {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  transition: all 0.2s ease;
+}
+
+.btn-icon:hover {
+  background-color: var(--background);
+}
+
+.btn-icon.btn-danger:hover {
+  background-color: #fee2e2;
+}
+
+.btn-icon .material-icons {
+  font-size: 18px;
+  color: var(--text-secondary);
+}
+
+.btn-icon.btn-danger .material-icons {
+  color: var(--error-red);
+}
