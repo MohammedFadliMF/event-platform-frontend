@@ -1,0 +1,62 @@
+<div class="event-list-container">
+  <div class="page-header">
+    <h1>Events</h1>
+    <button
+      class="btn btn-primary"
+      (click)="createEvent()"
+      *ngIf="authService.isOrganizer() || authService.isAdmin()"
+    >
+      <span class="material-icons">add</span>
+      Create Event
+    </button>
+  </div>
+
+  <div class="loading-container" *ngIf="loading">
+    <div class="spinner"></div>
+  </div>
+
+  <div class="grid grid-cols-3" *ngIf="!loading && filteredEvents.length > 0">
+    <div
+      class="card event-card"
+      *ngFor="let event of filteredEvents"
+      (click)="viewEvent(event.id)"
+    >
+      <div class="event-card-header">
+        <span
+          class="badge"
+          [ngClass]="{
+            'badge-success': event.status === 'PUBLISHED',
+            'badge-warning': event.status === 'DRAFT',
+            'badge-danger': event.status === 'CANCELLED',
+          }"
+          >{{ event.status }}</span
+        >
+        <span class="event-price">${{ event.price }}</span>
+      </div>
+      <h3>{{ event.title }}</h3>
+      <p class="event-description">{{ event.description }}</p>
+      <div class="event-meta">
+        <div class="meta-item">
+          <span class="material-icons">event</span>
+          <span>{{ event.startDate | date: "short" }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="material-icons">location_on</span>
+          <span>{{ event.location }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="material-icons">confirmation_number</span>
+          <span>{{ event.availableTickets }}/{{ event.totalTickets }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="empty-state" *ngIf="!loading && filteredEvents.length === 0">
+    <div class="empty-state-icon">
+      <span class="material-icons">event_busy</span>
+    </div>
+    <h2 class="empty-state-title">No Events Found</h2>
+    <p class="empty-state-description">No events match your search criteria.</p>
+  </div>
+</div>
