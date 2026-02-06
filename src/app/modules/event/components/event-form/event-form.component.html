@@ -1,0 +1,176 @@
+<div class="event-form-container">
+  <div class="page-header">
+    <h1>{{ isEditMode ? 'Edit Event' : 'Create New Event' }}</h1>
+  </div>
+
+  <div class="loading-container" *ngIf="loadingCategories">
+    <div class="spinner"></div>
+    <p>Loading form data...</p>
+  </div>
+
+  <form [formGroup]="eventForm" (ngSubmit)="onSubmit()" *ngIf="!loadingCategories">
+    <div class="grid grid-cols-2">
+      <div class="card col-span-2">
+        <div class="card-header">
+          <h3 class="card-title">Basic Information</h3>
+        </div>
+        <div class="card-body">
+          <div class="grid grid-cols-2 gap-2">
+            <div class="form-group col-span-2">
+              <label class="form-label">Event Title *</label>
+              <input
+                type="text"
+                class="form-control"
+                formControlName="title"
+                [class.error]="isFieldInvalid('title')"
+                placeholder="Enter event title"
+              />
+              <div class="error-message" *ngIf="isFieldInvalid('title')">
+                Title is required (minimum 3 characters)
+              </div>
+            </div>
+
+            <div class="form-group col-span-2">
+              <label class="form-label">Description *</label>
+              <textarea
+                class="form-control"
+                formControlName="description"
+                [class.error]="isFieldInvalid('description')"
+                placeholder="Describe your event"
+                rows="4"
+              ></textarea>
+              <div class="error-message" *ngIf="isFieldInvalid('description')">
+                Description is required (minimum 10 characters)
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Category *</label>
+              <select
+                class="form-control"
+                formControlName="categoryId"
+                [class.error]="isFieldInvalid('categoryId')"
+              >
+                <option value="">Select a category</option>
+                <option *ngFor="let category of categories" [value]="category.id">
+                  {{ category.name }}
+                </option>
+              </select>
+              <div class="error-message" *ngIf="isFieldInvalid('categoryId')">
+                Category is required
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Location *</label>
+              <input
+                type="text"
+                class="form-control"
+                formControlName="location"
+                [class.error]="isFieldInvalid('location')"
+                placeholder="Event location"
+              />
+              <div class="error-message" *ngIf="isFieldInvalid('location')">
+                Location is required
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Date & Time</h3>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            <label class="form-label">Start Date & Time *</label>
+            <input
+              type="datetime-local"
+              class="form-control"
+              formControlName="startDate"
+              [class.error]="isFieldInvalid('startDate')"
+            />
+            <div class="error-message" *ngIf="isFieldInvalid('startDate')">
+              Start date is required
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">End Date & Time *</label>
+            <input
+              type="datetime-local"
+              class="form-control"
+              formControlName="endDate"
+              [class.error]="isFieldInvalid('endDate')"
+            />
+            <div class="error-message" *ngIf="isFieldInvalid('endDate')">
+              End date is required
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Pricing & Capacity</h3>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            <label class="form-label">Ticket Price ($) *</label>
+            <input
+              type="number"
+              class="form-control"
+              formControlName="price"
+              [class.error]="isFieldInvalid('price')"
+              placeholder="0.00"
+              step="0.01"
+              min="0"
+            />
+            <div class="error-message" *ngIf="isFieldInvalid('price')">
+              Price must be 0 or greater
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Total Tickets *</label>
+            <input
+              type="number"
+              class="form-control"
+              formControlName="totalTickets"
+              [class.error]="isFieldInvalid('totalTickets')"
+              placeholder="0"
+              min="1"
+            />
+            <div class="error-message" *ngIf="isFieldInvalid('totalTickets')">
+              At least 1 ticket is required
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Status *</label>
+            <select
+              class="form-control"
+              formControlName="status"
+            >
+              <option *ngFor="let status of statuses" [value]="status">
+                {{ status }}
+              </option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions mt-3">
+      <button type="button" class="btn btn-secondary" (click)="cancel()" [disabled]="loading">
+        <span class="material-icons">close</span>
+        Cancel
+      </button>
+      <button type="submit" class="btn btn-primary" [disabled]="loading || eventForm.invalid">
+        <span class="material-icons">{{ isEditMode ? 'save' : 'add' }}</span>
+        {{ loading ? 'Saving...' : (isEditMode ? 'Update Event' : 'Create Event') }}
+      </button>
+    </div>
+  </form>
+</div>
