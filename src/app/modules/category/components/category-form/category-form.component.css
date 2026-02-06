@@ -1,0 +1,23 @@
+.category-form-container {
+  max-width: 800px;
+}
+
+.form-control.error {
+  border-color: var(--error-red);
+}
+
+.error-message {
+  color: var(--error-red);
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 24px;
+  background: var(--card-background);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-gray);
+}
