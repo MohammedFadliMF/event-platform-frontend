@@ -1,0 +1,126 @@
+<div class="event-detail-container">
+  <div class="loading-container" *ngIf="loading">
+    <div class="spinner"></div>
+  </div>
+
+  <div class="alert alert-danger" *ngIf="error && !loading">
+    <span class="material-icons">error</span>
+    {{ error }}
+  </div>
+
+  <div *ngIf="event && !loading">
+    <div class="event-header">
+      <div>
+        <button class="btn btn-secondary" (click)="goBack()">
+          <span class="material-icons">arrow_back</span>
+          Back to Events
+        </button>
+        <h1 class="mt-2">{{ event.title }}</h1>
+        <span class="badge" [ngClass]="{
+          'badge-success': event.status === 'PUBLISHED',
+          'badge-warning': event.status === 'DRAFT',
+          'badge-danger': event.status === 'CANCELLED'
+        }">{{ event.status }}</span>
+      </div>
+
+      <div class="event-actions" *ngIf="authService.isOrganizer() || authService.isAdmin()">
+        <button class="btn btn-secondary" (click)="editEvent()">
+          <span class="material-icons">edit</span>
+          Edit
+        </button>
+        <button class="btn btn-danger" (click)="deleteEvent()">
+          <span class="material-icons">delete</span>
+          Delete
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-3 mt-3">
+      <div class="card col-span-2">
+        <div class="card-header">
+          <h3 class="card-title">Event Details</h3>
+        </div>
+        <div class="card-body">
+          <div class="detail-section">
+            <h4>Description</h4>
+            <p>{{ event.description }}</p>
+          </div>
+
+          <div class="detail-section">
+            <h4>Location</h4>
+            <p><span class="material-icons">location_on</span> {{ event.location }}</p>
+          </div>
+
+          <div class="detail-section">
+            <h4>Date & Time</h4>
+            <div class="date-info">
+              <div>
+                <strong>Start:</strong> {{ event.startDate | date:'full' }}
+              </div>
+              <div>
+                <strong>End:</strong> {{ event.endDate | date:'full' }}
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-section">
+            <h4>Category</h4>
+            <span class="badge badge-info">{{ event.category.name }}</span>
+          </div>
+
+          <div class="detail-section">
+            <h4>Organizer</h4>
+            <p>{{ event.organizerId }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card booking-card">
+          <div class="card-header">
+            <h3 class="card-title">Booking Information</h3>
+          </div>
+          <div class="card-body">
+            <div class="price-section">
+              <div class="price-label">Ticket Price</div>
+              <div class="price-value">${{ event.price }}</div>
+            </div>
+
+            <div class="ticket-info">
+              <div class="info-row">
+                <span>Total Tickets:</span>
+                <strong>{{ event.totalTickets }}</strong>
+              </div>
+              <div class="info-row">
+                <span>Available:</span>
+                <strong class="text-success">{{ event.availableTickets }}</strong>
+              </div>
+              <div class="info-row">
+                <span>Sold:</span>
+                <strong>{{ event.totalTickets - event.availableTickets }}</strong>
+              </div>
+            </div>
+
+            <div class="progress-bar mt-2">
+              <div class="progress-fill" [style.width.%]="((event.totalTickets - event.availableTickets) / event.totalTickets) * 100"></div>
+            </div>
+
+            <button
+              class="btn btn-primary w-full mt-3"
+              (click)="reserveTickets()"
+              [disabled]="event.availableTickets === 0 || event.status !== 'PUBLISHED'"
+            >
+              <span class="material-icons">confirmation_number</span>
+              {{ event.availableTickets > 0 ? 'Reserve Tickets' : 'Sold Out' }}
+            </button>
+
+            <div class="alert alert-warning mt-2" *ngIf="event.status !== 'PUBLISHED'">
+              <span class="material-icons">info</span>
+              This event is {{ event.status.toLowerCase() }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
