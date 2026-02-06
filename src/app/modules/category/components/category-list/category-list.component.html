@@ -1,0 +1,47 @@
+<div class="category-list-container">
+  <div class="page-header">
+    <h1>Categories Management</h1>
+    <button class="btn btn-primary" (click)="createCategory()">
+      <span class="material-icons">add</span>
+      Create Category
+    </button>
+  </div>
+
+  <div class="loading-container" *ngIf="loading">
+    <div class="spinner"></div>
+  </div>
+
+  <div class="grid grid-cols-3" *ngIf="!loading && categories.length > 0">
+    <div class="card category-card" *ngFor="let category of categories">
+      <div class="card-header">
+        <h3 class="card-title">{{ category.name }}</h3>
+        <div class="card-actions">
+          <button class="btn-icon" (click)="editCategory(category.id)" title="Edit">
+            <span class="material-icons">edit</span>
+          </button>
+          <button class="btn-icon btn-danger" (click)="deleteCategory(category)" title="Delete">
+            <span class="material-icons">delete</span>
+          </button>
+        </div>
+      </div>
+      <div class="card-body">
+        <p class="category-description">{{ category.description || 'No description' }}</p>
+        <div class="category-meta">
+          <small>Created: {{ category.createdAt | date:'short' }}</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="empty-state" *ngIf="!loading && categories.length === 0">
+    <div class="empty-state-icon">
+      <span class="material-icons">category</span>
+    </div>
+    <h2 class="empty-state-title">No Categories</h2>
+    <p class="empty-state-description">Create your first category to organize events.</p>
+    <button class="btn btn-primary" (click)="createCategory()">
+      <span class="material-icons">add</span>
+      Create First Category
+    </button>
+  </div>
+</div>
