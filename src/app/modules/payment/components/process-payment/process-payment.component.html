@@ -1,0 +1,128 @@
+<div class="process-payment-container">
+  <div class="page-header">
+    <h1>Process Payment</h1>
+  </div>
+
+  <div class="loading-container" *ngIf="loadingReservation">
+    <div class="spinner"></div>
+    <p>Loading reservation details...</p>
+  </div>
+
+  <div *ngIf="!loadingReservation && !reservation" class="alert alert-danger">
+    <span class="material-icons">error</span>
+    No reservation found. Please select a reservation first.
+  </div>
+
+  <form [formGroup]="paymentForm" (ngSubmit)="onSubmit()" *ngIf="reservation && !loadingReservation">
+    <div class="grid grid-cols-3">
+      <div class="card col-span-2">
+        <div class="card-header">
+          <h3 class="card-title">Select Payment Method</h3>
+        </div>
+        <div class="card-body">
+          <div class="payment-methods">
+            <div
+              class="payment-method-card"
+              *ngFor="let method of paymentMethods"
+              [class.selected]="paymentForm.get('paymentMethod')?.value === method"
+              (click)="paymentForm.patchValue({ paymentMethod: method })"
+            >
+              <div class="method-icon">
+                <span class="material-icons">{{ getMethodIcon(method) }}</span>
+              </div>
+              <div class="method-info">
+                <strong>{{ method }}</strong>
+                <small>{{ getMethodDescription(method) }}</small>
+              </div>
+              <div class="method-radio">
+                <input
+                  type="radio"
+                  [value]="method"
+                  formControlName="paymentMethod"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="alert alert-info mt-3">
+            <span class="material-icons">info</span>
+            <div>
+              <strong>Payment Simulation</strong>
+              <p>This is a simulated payment. In production, this would integrate with real payment processors.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card summary-card">
+          <div class="card-header">
+            <h3 class="card-title">Payment Summary</h3>
+          </div>
+          <div class="card-body">
+            <div class="summary-section">
+              <div class="summary-row">
+                <span>Reservation ID</span>
+                <code>{{ reservation.id.substring(0, 12) }}...</code>
+              </div>
+              <div class="summary-row">
+                <span>Number of Tickets</span>
+                <strong>{{ reservation.tickets.length }}</strong>
+              </div>
+              <div class="summary-row">
+                <span>Reservation Status</span>
+                <span class="badge badge-warning">{{ reservation.status }}</span>
+              </div>
+            </div>
+
+            <div class="amount-section">
+              <div class="amount-label">Total Amount</div>
+              <div class="amount-value">${{ reservation.totalAmount }}</div>
+            </div>
+
+            <div class="form-actions">
+              <button
+                type="button"
+                class="btn btn-secondary w-full"
+                (click)="cancel()"
+                [disabled]="loading"
+              >
+                <span class="material-icons">close</span>
+                Cancel
+              </button>
+              <button
+                type="submit"
+                class="btn btn-primary w-full"
+                [disabled]="loading || paymentForm.invalid"
+              >
+                <span class="material-icons">payment</span>
+                {{ loading ? 'Processing...' : 'Pay Now' }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card security-info mt-3">
+          <div class="security-header">
+            <span class="material-icons">lock</span>
+            <strong>Secure Payment</strong>
+          </div>
+          <ul class="security-list">
+            <li>
+              <span class="material-icons">check_circle</span>
+              <span>256-bit SSL encryption</span>
+            </li>
+            <li>
+              <span class="material-icons">check_circle</span>
+              <span>PCI DSS compliant</span>
+            </li>
+            <li>
+              <span class="material-icons">check_circle</span>
+              <span>Secure transaction</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
