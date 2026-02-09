@@ -1,0 +1,153 @@
+<div class="reservation-detail-container">
+  <div class="loading-container" *ngIf="loading">
+    <div class="spinner"></div>
+  </div>
+
+  <div *ngIf="reservation && !loading">
+    <div class="page-header">
+      <div>
+        <button class="btn btn-secondary" (click)="goBack()">
+          <span class="material-icons">arrow_back</span>
+          Back to Reservations
+        </button>
+        <h1 class="mt-2">Reservation Details</h1>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-3">
+      <div class="card col-span-2">
+        <div class="card-header">
+          <h3 class="card-title">Reservation Information</h3>
+          <span class="badge" [ngClass]="getStatusClass(reservation.status)">
+            {{ reservation.status }}
+          </span>
+        </div>
+        <div class="card-body">
+          <div class="info-grid">
+            <div class="info-item">
+              <label>Reservation ID</label>
+              <code>{{ reservation.id }}</code>
+            </div>
+            <div class="info-item">
+              <label>Event ID</label>
+              <code>{{ reservation.eventId }}</code>
+            </div>
+            <div class="info-item">
+              <label>User ID</label>
+              <code>{{ reservation.userId }}</code>
+            </div>
+            <div class="info-item">
+              <label>Created At</label>
+              <span>{{ reservation.createdAt | date:'full' }}</span>
+            </div>
+            <div class="info-item">
+              <label>Total Amount</label>
+              <span class="amount">${{ reservation.totalAmount }}</span>
+            </div>
+            <div class="info-item">
+              <label>Number of Tickets</label>
+              <span>{{ reservation.tickets.length }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Actions</h3>
+        </div>
+        <div class="card-body">
+          <div class="action-section">
+            <button
+              class="btn btn-primary w-full mb-2"
+              (click)="processPayment()"
+              *ngIf="reservation.status === 'PENDING' && !payment"
+            >
+              <span class="material-icons">payment</span>
+              Process Payment
+            </button>
+
+            <button
+              class="btn btn-danger w-full"
+              (click)="cancelReservation()"
+              *ngIf="reservation.status !== 'CANCELLED'"
+            >
+              <span class="material-icons">cancel</span>
+              Cancel Reservation
+            </button>
+
+            <div class="alert alert-success mt-2" *ngIf="payment">
+              <span class="material-icons">check_circle</span>
+              Payment completed
+            </div>
+
+            <div class="alert alert-warning mt-2" *ngIf="reservation.status === 'CANCELLED'">
+              <span class="material-icons">info</span>
+              This reservation has been cancelled
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <div class="card-header">
+        <h3 class="card-title">Tickets ({{ reservation.tickets.length }})</h3>
+      </div>
+      <div class="card-body">
+        <div class="tickets-grid">
+          <div class="ticket-card" *ngFor="let ticket of reservation.tickets">
+            <div class="ticket-header">
+              <span class="badge" [ngClass]="getTicketStatusClass(ticket.status)">
+                {{ ticket.status }}
+              </span>
+              <span class="ticket-price">${{ ticket.price }}</span>
+            </div>
+            <div class="ticket-body">
+              <div class="ticket-info">
+                <span class="material-icons">confirmation_number</span>
+                <span>Seat: {{ ticket.seatNumber }}</span>
+              </div>
+              <div class="qr-section" *ngIf="ticket.qrCode">
+                <div class="qr-placeholder">
+                  <span class="material-icons">qr_code_2</span>
+                  <small>{{ ticket.qrCode }}</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mt-3" *ngIf="payment && !loadingPayment">
+      <div class="card-header">
+        <h3 class="card-title">Payment Information</h3>
+      </div>
+      <div class="card-body">
+        <div class="info-grid">
+          <div class="info-item">
+            <label>Payment ID</label>
+            <code>{{ payment.id }}</code>
+          </div>
+          <div class="info-item">
+            <label>Amount</label>
+            <span class="amount">${{ payment.amount }}</span>
+          </div>
+          <div class="info-item">
+            <label>Method</label>
+            <span class="badge badge-info">{{ payment.paymentMethod }}</span>
+          </div>
+          <div class="info-item">
+            <label>Status</label>
+            <span class="badge badge-success">{{ payment.status }}</span>
+          </div>
+          <div class="info-item">
+            <label>Payment Date</label>
+            <span>{{ payment.createdAt | date:'full' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
