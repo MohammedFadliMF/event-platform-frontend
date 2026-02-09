@@ -1,0 +1,70 @@
+<div class="payment-list-container">
+  <div class="page-header">
+    <h1>{{ authService.isAdmin() ? 'All Payments' : 'My Payments' }}</h1>
+  </div>
+
+  <div class="loading-container" *ngIf="loading">
+    <div class="spinner"></div>
+  </div>
+
+  <div *ngIf="!loading && payments.length > 0">
+    <div class="card">
+      <table class="table">
+        <thead>
+        <tr>
+          <th>Payment ID</th>
+          <th *ngIf="authService.isAdmin()">User ID</th>
+          <th>Reservation ID</th>
+          <th>Amount</th>
+          <th>Method</th>
+          <th>Status</th>
+          <th>Date</th>
+          <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let payment of payments">
+          <td>
+            <code>{{ payment.id.substring(0, 8) }}...</code>
+          </td>
+          <td *ngIf="authService.isAdmin()">
+            <code>{{ payment.userId.substring(0, 8) }}...</code>
+          </td>
+          <td>
+            <code>{{ payment.reservationId.substring(0, 8) }}...</code>
+          </td>
+          <td class="amount-cell">${{ payment.amount }}</td>
+          <td>
+            <div class="payment-method">
+              <span class="material-icons">{{ getMethodIcon(payment.paymentMethod) }}</span>
+              <span>{{ payment.paymentMethod }}</span>
+            </div>
+          </td>
+          <td>
+              <span class="badge" [ngClass]="getStatusClass(payment.status)">
+                {{ payment.status }}
+              </span>
+          </td>
+          <td>{{ payment.createdAt | date:'short' }}</td>
+          <td>
+            <button class="btn btn-sm btn-secondary" (click)="viewPayment(payment.id)">
+              <span class="material-icons">visibility</span>
+              View
+            </button>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="empty-state" *ngIf="!loading && payments.length === 0">
+    <div class="empty-state-icon">
+      <span class="material-icons">payment</span>
+    </div>
+    <h2 class="empty-state-title">No Payments Found</h2>
+    <p class="empty-state-description">
+      {{ authService.isAdmin() ? 'No payments have been processed yet' : 'You have not made any payments yet' }}
+    </p>
+  </div>
+</div>
