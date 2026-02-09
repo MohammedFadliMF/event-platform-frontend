@@ -1,0 +1,131 @@
+<div class="payment-detail-container">
+  <div class="loading-container" *ngIf="loading">
+    <div class="spinner"></div>
+  </div>
+
+  <div *ngIf="payment && !loading">
+    <div class="page-header">
+      <div>
+        <button class="btn btn-secondary" (click)="goBack()">
+          <span class="material-icons">arrow_back</span>
+          Back to Payments
+        </button>
+        <h1 class="mt-2">Payment Receipt</h1>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-3">
+      <div class="card col-span-2">
+        <div class="card-header">
+          <h3 class="card-title">Payment Information</h3>
+          <span class="badge" [ngClass]="getStatusClass(payment.status)">
+            {{ payment.status }}
+          </span>
+        </div>
+        <div class="card-body">
+          <div class="receipt-section">
+            <div class="receipt-row">
+              <span>Payment ID</span>
+              <code>{{ payment.id }}</code>
+            </div>
+            <div class="receipt-row">
+              <span>Reservation ID</span>
+              <code>{{ payment.reservationId }}</code>
+            </div>
+            <div class="receipt-row">
+              <span>User ID</span>
+              <code>{{ payment.userId }}</code>
+            </div>
+            <div class="receipt-row">
+              <span>Payment Method</span>
+              <span class="badge badge-info">{{ payment.paymentMethod }}</span>
+            </div>
+            <div class="receipt-row">
+              <span>Payment Date</span>
+              <span>{{ payment.createdAt | date:'full' }}</span>
+            </div>
+          </div>
+
+          <div class="amount-section">
+            <div class="amount-label">Total Amount Paid</div>
+            <div class="amount-value">${{ payment.amount }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Actions</h3>
+          </div>
+          <div class="card-body">
+            <button
+              class="btn btn-secondary w-full mb-2"
+              (click)="viewReservation()"
+            >
+              <span class="material-icons">receipt_long</span>
+              View Reservation
+            </button>
+
+            <button
+              class="btn btn-danger w-full"
+              (click)="refundPayment()"
+              *ngIf="(authService.isAdmin() || authService.isOrganizer()) && payment.status === 'PAID'"
+            >
+              <span class="material-icons">undo</span>
+              Refund Payment
+            </button>
+
+            <div class="alert alert-warning mt-2" *ngIf="payment.status === 'REFUNDED'">
+              <span class="material-icons">info</span>
+              This payment has been refunded
+            </div>
+
+            <div class="alert alert-danger mt-2" *ngIf="payment.status === 'FAILED'">
+              <span class="material-icons">error</span>
+              This payment failed
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mt-3" *ngIf="reservation && !loadingReservation">
+      <div class="card-header">
+        <h3 class="card-title">Related Reservation</h3>
+      </div>
+      <div class="card-body">
+        <div class="reservation-summary">
+          <div class="summary-item">
+            <span class="material-icons">event</span>
+            <div>
+              <small>Event ID</small>
+              <strong>{{ reservation.eventId }}</strong>
+            </div>
+          </div>
+          <div class="summary-item">
+            <span class="material-icons">confirmation_number</span>
+            <div>
+              <small>Tickets</small>
+              <strong>{{ reservation.tickets.length }} ticket(s)</strong>
+            </div>
+          </div>
+          <div class="summary-item">
+            <span class="material-icons">schedule</span>
+            <div>
+              <small>Reserved At</small>
+              <strong>{{ reservation.createdAt | date:'short' }}</strong>
+            </div>
+          </div>
+          <div class="summary-item">
+            <span class="material-icons">check_circle</span>
+            <div>
+              <small>Status</small>
+              <span class="badge badge-success">{{ reservation.status }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
