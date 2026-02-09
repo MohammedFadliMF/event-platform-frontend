@@ -1,0 +1,77 @@
+<div class="reservation-list-container">
+  <div class="page-header">
+    <h1>My Reservations</h1>
+  </div>
+
+  <div class="loading-container" *ngIf="loading">
+    <div class="spinner"></div>
+  </div>
+
+  <div *ngIf="!loading && filteredReservations.length > 0">
+    <div class="card">
+      <table class="table">
+        <thead>
+        <tr>
+          <th>Reservation ID</th>
+          <th>Event</th>
+          <th>Date</th>
+          <th>Tickets</th>
+          <th>Total Amount</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let reservation of filteredReservations">
+          <td>
+            <code>{{ reservation.id.substring(0, 8) }}...</code>
+          </td>
+          <td>
+            <strong>Event #{{ reservation.eventId.substring(0, 8) }}</strong>
+          </td>
+          <td>{{ reservation.createdAt | date:'short' }}</td>
+          <td>
+            <span class="badge badge-info">{{ reservation.tickets.length }} ticket(s)</span>
+          </td>
+          <td class="amount-cell">${{ reservation.totalAmount }}</td>
+          <td>
+              <span class="badge" [ngClass]="getStatusClass(reservation.status)">
+                {{ reservation.status }}
+              </span>
+          </td>
+          <td>
+            <div class="action-buttons">
+              <button class="btn btn-sm btn-secondary" (click)="viewReservation(reservation.id)">
+                <span class="material-icons">visibility</span>
+                View
+              </button>
+              <button
+                class="btn btn-sm btn-danger"
+                (click)="cancelReservation(reservation)"
+                *ngIf="reservation.status === 'PENDING' || reservation.status === 'CONFIRMED'"
+              >
+                <span class="material-icons">cancel</span>
+                Cancel
+              </button>
+            </div>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="empty-state" *ngIf="!loading && filteredReservations.length === 0">
+    <div class="empty-state-icon">
+      <span class="material-icons">receipt_long</span>
+    </div>
+    <h2 class="empty-state-title">No Reservations Found</h2>
+    <p class="empty-state-description">
+      {{ filterEventId ? 'No reservations for this event' : 'You have not made any reservations yet' }}
+    </p>
+    <button class="btn btn-primary" routerLink="/events">
+      <span class="material-icons">search</span>
+      Browse Events
+    </button>
+  </div>
+</div>
