@@ -1,0 +1,144 @@
+<div class="create-reservation-container">
+  <div class="page-header">
+    <h1>Create New Reservation</h1>
+  </div>
+
+  <div class="loading-container" *ngIf="loadingEvents">
+    <div class="spinner"></div>
+    <p>Loading events...</p>
+  </div>
+
+  <form [formGroup]="reservationForm" (ngSubmit)="onSubmit()" *ngIf="!loadingEvents">
+    <div class="grid grid-cols-3">
+      <div class="card col-span-2">
+        <div class="card-header">
+          <h3 class="card-title">Reservation Details</h3>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            <label class="form-label">Select Event *</label>
+            <select
+              class="form-control"
+              formControlName="eventId"
+              [class.error]="isFieldInvalid('eventId')"
+            >
+              <option value="">Choose an event</option>
+              <option *ngFor="let event of events" [value]="event.id">
+                {{ event.title }} - {{ event.startDate | date:'short' }} - ${{ event.price }}
+              </option>
+            </select>
+            <div class="error-message" *ngIf="isFieldInvalid('eventId')">
+              Please select an event
+            </div>
+          </div>
+
+          <div class="alert alert-info" *ngIf="!selectedEvent">
+            <span class="material-icons">info</span>
+            Select an event to see details and proceed with your reservation
+          </div>
+
+          <div *ngIf="selectedEvent" class="selected-event-info">
+            <h4>Event Information</h4>
+            <div class="event-details-grid">
+              <div class="detail-item">
+                <span class="material-icons">event</span>
+                <div>
+                  <small>Date</small>
+                  <strong>{{ selectedEvent.startDate | date:'full' }}</strong>
+                </div>
+              </div>
+              <div class="detail-item">
+                <span class="material-icons">location_on</span>
+                <div>
+                  <small>Location</small>
+                  <strong>{{ selectedEvent.location }}</strong>
+                </div>
+              </div>
+              <div class="detail-item">
+                <span class="material-icons">category</span>
+                <div>
+                  <small>Category</small>
+                  <strong>{{ selectedEvent.category.name }}</strong>
+                </div>
+              </div>
+              <div class="detail-item">
+                <span class="material-icons">confirmation_number</span>
+                <div>
+                  <small>Available Tickets</small>
+                  <strong>{{ selectedEvent.availableTickets }} / {{ selectedEvent.totalTickets }}</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group mt-3">
+              <label class="form-label">Number of Tickets *</label>
+              <input
+                type="number"
+                class="form-control"
+                formControlName="ticketCount"
+                [class.error]="isFieldInvalid('ticketCount')"
+                placeholder="1"
+                min="1"
+                [max]="selectedEvent.availableTickets"
+              />
+              <div class="error-message" *ngIf="isFieldInvalid('ticketCount')">
+                Please enter a valid number (1 - {{ selectedEvent.availableTickets }})
+              </div>
+              <small class="form-hint">Maximum {{ selectedEvent.availableTickets }} tickets available</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card summary-card">
+          <div class="card-header">
+            <h3 class="card-title">Order Summary</h3>
+          </div>
+          <div class="card-body">
+            <div *ngIf="!selectedEvent" class="empty-summary">
+              <span class="material-icons">shopping_cart</span>
+              <p>No event selected</p>
+            </div>
+
+            <div *ngIf="selectedEvent" class="summary-content">
+              <div class="summary-row">
+                <span>Ticket Price:</span>
+                <strong>${{ selectedEvent.price }}</strong>
+              </div>
+              <div class="summary-row">
+                <span>Quantity:</span>
+                <strong>{{ reservationForm.get('ticketCount')?.value || 0 }}</strong>
+              </div>
+              <div class="summary-divider"></div>
+              <div class="summary-row total-row">
+                <span>Total Amount:</span>
+                <strong class="total-price">${{ getTotalPrice() }}</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary w-full" (click)="cancel()" [disabled]="loading">
+            <span class="material-icons">close</span>
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="btn btn-primary w-full"
+            [disabled]="loading || reservationForm.invalid || !selectedEvent"
+          >
+            <span class="material-icons">check</span>
+            {{ loading ? 'Creating...' : 'Create Reservation' }}
+          </button>
+        </div>
+
+        <div class="alert alert-info mt-2">
+          <span class="material-icons">info</span>
+          <small>You will be able to process payment after creating the reservation</small>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
