@@ -1,0 +1,46 @@
+<div class="qr-scanner-container">
+  <h1>QR Code Scanner</h1>
+
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Scan Ticket QR Code</h3>
+    </div>
+    <div class="card-body">
+      <div class="form-group">
+        <label class="form-label">QR Code</label>
+        <input
+          type="text"
+          class="form-control"
+          [(ngModel)]="qrCode"
+          placeholder="Enter or scan QR code"
+          (keyup.enter)="validateQR()"
+        />
+      </div>
+
+      <button class="btn btn-primary" (click)="validateQR()" [disabled]="loading">
+        <span class="material-icons">qr_code_scanner</span>
+        Validate Ticket
+      </button>
+
+      <div class="alert alert-success mt-2" *ngIf="result && result.status === 'VALID'">
+        <span class="material-icons">check_circle</span>
+        Ticket is valid!
+      </div>
+
+      <div class="alert alert-warning mt-2" *ngIf="result && result.status === 'ALREADY_USED'">
+        <span class="material-icons">warning</span>
+        This ticket has already been used.
+      </div>
+
+      <div class="alert alert-danger mt-2" *ngIf="result && result.status === 'INVALID'">
+        <span class="material-icons">error</span>
+        Invalid ticket!
+      </div>
+
+      <div class="alert alert-danger mt-2" *ngIf="error">
+        <span class="material-icons">error</span>
+        {{ error }}
+      </div>
+    </div>
+  </div>
+</div>
