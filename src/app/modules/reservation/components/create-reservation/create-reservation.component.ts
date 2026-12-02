@@ -1,9 +1,11 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { EventService } from '../../../../core/services/event.service';
+import { TicketTypeService } from '../../../../core/services/ticket-type.service';
 import { ReservationService } from '../../../../core/services/reservation.service';
 import { EventDTO } from '../../../../models/event.model';
+import { TicketTypeDTO } from '../../../../models/ticket-type.model';
 
 @Component({
   selector: 'app-create-reservation',
@@ -14,20 +16,26 @@ export class CreateReservationComponent implements OnInit {
   reservationForm: FormGroup;
   selectedEvent: EventDTO | null = null;
   events: EventDTO[] = [];
+  ticketTypes: TicketTypeDTO[] = [];
   loading = false;
   loadingEvents = true;
 
   constructor(
     private fb: FormBuilder,
     private eventService: EventService,
+    private ticketTypeService: TicketTypeService,
     private reservationService: ReservationService,
     private route: ActivatedRoute,
     private router: Router
   ) {
     this.reservationForm = this.fb.group({
       eventId: ['', Validators.required],
-      ticketCount: [1, [Validators.required, Validators.min(1)]]
+      items: this.fb.array([])
     });
+  }
+
+  get items(): FormArray {
+    return this.reservationForm.get('items') as FormArray;
   }
 
   ngOnInit(): void {
@@ -50,7 +58,7 @@ export class CreateReservationComponent implements OnInit {
     this.loadingEvents = true;
     this.eventService.getAll().subscribe({
       next: (data) => {
-        this.events = data.filter(e => e.status === 'PUBLISHED' && e.availableTickets > 0);
+        this.events = data.filter(e => e.status === 'ACTIVE' && e.availableTickets > 0);
         this.loadingEvents = false;
       },
       error: (err) => {
@@ -62,50 +70,91 @@ export class CreateReservationComponent implements OnInit {
 
   onEventChange(): void {
     const eventId = this.reservationForm.get('eventId')?.value;
-    if (eventId) {
-      this.eventService.getById(eventId).subscribe({
-        next: (event) => {
-          this.selectedEvent = event;
-          const maxTickets = event.availableTickets;
-          this.reservationForm.get('ticketCount')?.setValidators([
-            Validators.required,
-            Validators.min(1),
-            Validators.max(maxTickets)
-          ]);
-          this.reservationForm.get('ticketCount')?.updateValueAndValidity();
-        },
-        error: (err) => console.error('Error loading event', err)
-      });
-    } else {
+    this.items.clear();
+    this.ticketTypes = [];
+
+    if (!eventId) {
       this.selectedEvent = null;
+      return;
+    }
+
+    this.eventService.getById(eventId).subscribe({
+      next: (event) => {
+        this.selectedEvent = event;
+      },
+      error: (err) => console.error('Error loading event', err)
+    });
+
+    this.ticketTypeService.getByEvent(eventId).subscribe({
+      next: (types) => {
+        this.ticketTypes = types.filter(t => t.active && t.available > 0);
+        if (this.ticketTypes.length > 0) {
+          this.addItem(this.ticketTypes[0].id);
+        }
+      },
+      error: (err) => console.error('Error loading ticket types', err)
+    });
+  }
+
+  addItem(defaultTicketTypeId?: number): void {
+    const typeId = defaultTicketTypeId ?? (this.ticketTypes[0]?.id ?? '');
+    const selectedType = this.getTicketTypeById(typeId);
+    const min = selectedType?.minPerOrder ?? 1;
+
+    this.items.push(
+      this.fb.group({
+        ticketTypeId: [typeId, Validators.required],
+        quantity: [min, [Validators.required, Validators.min(1)]]
+      })
+    );
+  }
+
+  removeItem(index: number): void {
+    if (this.items.length > 1) {
+      this.items.removeAt(index);
     }
   }
 
+  getTicketTypeById(id: number | string): TicketTypeDTO | undefined {
+    return this.ticketTypes.find(t => t.id === Number(id));
+  }
+
+  getLineTotal(index: number): number {
+    const row = this.items.at(index)?.value;
+    if (!row) return 0;
+    const type = this.getTicketTypeById(row.ticketTypeId);
+    return type ? type.price * (Number(row.quantity) || 0) : 0;
+  }
+
   getTotalPrice(): number {
-    if (!this.selectedEvent) return 0;
-    const ticketCount = this.reservationForm.get('ticketCount')?.value || 0;
-    return this.selectedEvent.price * ticketCount;
+    let total = 0;
+    for (let i = 0; i < this.items.length; i++) {
+      total += this.getLineTotal(i);
+    }
+    return total;
   }
 
   onSubmit(): void {
-    if (this.reservationForm.invalid) {
-      Object.keys(this.reservationForm.controls).forEach(key => {
-        const control = this.reservationForm.get(key);
-        if (control?.invalid) {
-          control.markAsTouched();
-        }
-      });
+    if (this.reservationForm.invalid || this.items.length === 0) {
+      this.reservationForm.markAllAsTouched();
       return;
     }
 
     this.loading = true;
-    this.reservationService.create(this.reservationForm.value).subscribe({
+    const val = this.reservationForm.value;
+    this.reservationService.create({
+      eventId: Number(val.eventId),
+      items: val.items.map((i: any) => ({
+        ticketTypeId: Number(i.ticketTypeId),
+        quantity: Number(i.quantity)
+      }))
+    }).subscribe({
       next: (reservation) => {
         alert('Reservation created successfully!');
         this.router.navigate(['/reservations', reservation.id]);
       },
       error: (err) => {
-        alert('Failed to create reservation');
+        alert(err?.error?.detail || err?.error?.message || 'Failed to create reservation');
         console.error('Error creating reservation:', err);
         this.loading = false;
       }

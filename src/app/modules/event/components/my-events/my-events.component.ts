@@ -70,8 +70,8 @@ export class MyEventsComponent implements OnInit {
 
   getStatusClass(status: string): string {
     const classes: any = {
-      'PUBLISHED': 'badge-success',
-      'DRAFT': 'badge-warning',
+      'ACTIVE': 'badge-success',
+      'COMPLETED': 'badge-warning',
       'CANCELLED': 'badge-danger'
     };
     return classes[status] || 'badge-info';

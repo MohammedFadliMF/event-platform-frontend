@@ -18,7 +18,7 @@ export class EventFormComponent implements OnInit {
   eventId: string | null = null;
   loading = false;
   loadingCategories = true;
-  statuses: EventStatus[] = ['DRAFT', 'PUBLISHED', 'CANCELLED'];
+  statuses: EventStatus[] = ['ACTIVE', 'CANCELLED', 'COMPLETED'];
 
   constructor(
     private fb: FormBuilder,
@@ -35,8 +35,10 @@ export class EventFormComponent implements OnInit {
       endDate: ['', Validators.required],
       categoryId: ['', Validators.required],
       price: [0, [Validators.required, Validators.min(0)]],
+      vipPrice: [null, [Validators.min(0)]],
+      earlyBirdPrice: [null, [Validators.min(0)]],
       totalTickets: [0, [Validators.required, Validators.min(1)]],
-      status: ['DRAFT', Validators.required]
+      status: ['ACTIVE', Validators.required]
     });
   }
 
@@ -77,6 +79,8 @@ export class EventFormComponent implements OnInit {
           endDate: this.formatDateForInput(event.endDate),
           categoryId: event.category.id,
           price: event.price,
+          vipPrice: event.vipPrice ?? null,
+          earlyBirdPrice: event.earlyBirdPrice ?? null,
           totalTickets: event.totalTickets,
           status: event.status
         });

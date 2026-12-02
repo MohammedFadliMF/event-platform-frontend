@@ -58,8 +58,8 @@
                 <td>{{ event.startDate | date:'short' }}</td>
                 <td>
                   <span class="badge" [ngClass]="{
-                    'badge-success': event.status === 'PUBLISHED',
-                    'badge-warning': event.status === 'DRAFT',
+                    'badge-success': event.status === 'ACTIVE',
+                    'badge-warning': event.status === 'COMPLETED',
                     'badge-danger': event.status === 'CANCELLED'
                   }">{{ event.status }}</span>
                 </td>

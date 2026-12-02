@@ -24,7 +24,7 @@
             >
               <option value="">Choose an event</option>
               <option *ngFor="let event of events" [value]="event.id">
-                {{ event.title }} - {{ event.startDate | date:'short' }} - ${{ event.price }}
+                {{ event.title }} - {{ event.startDate | date:'short' }}
               </option>
             </select>
             <div class="error-message" *ngIf="isFieldInvalid('eventId')">
@@ -34,7 +34,7 @@
 
           <div class="alert alert-info" *ngIf="!selectedEvent">
             <span class="material-icons">info</span>
-            Select an event to see details and proceed with your reservation
+            Select an event to see available ticket types and proceed with your reservation
           </div>
 
           <div *ngIf="selectedEvent" class="selected-event-info">
@@ -55,13 +55,6 @@
                 </div>
               </div>
               <div class="detail-item">
-                <span class="material-icons">category</span>
-                <div>
-                  <small>Category</small>
-                  <strong>{{ selectedEvent.category.name }}</strong>
-                </div>
-              </div>
-              <div class="detail-item">
                 <span class="material-icons">confirmation_number</span>
                 <div>
                   <small>Available Tickets</small>
@@ -70,21 +63,57 @@
               </div>
             </div>
 
-            <div class="form-group mt-3">
-              <label class="form-label">Number of Tickets *</label>
-              <input
-                type="number"
-                class="form-control"
-                formControlName="ticketCount"
-                [class.error]="isFieldInvalid('ticketCount')"
-                placeholder="1"
-                min="1"
-                [max]="selectedEvent.availableTickets"
-              />
-              <div class="error-message" *ngIf="isFieldInvalid('ticketCount')">
-                Please enter a valid number (1 - {{ selectedEvent.availableTickets }})
+            <div class="mt-3" formArrayName="items">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                <label class="form-label" style="margin: 0;">Ticket Selection *</label>
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-sm"
+                  (click)="addItem()"
+                  [disabled]="ticketTypes.length === 0"
+                >
+                  + Add Ticket Type
+                </button>
               </div>
-              <small class="form-hint">Maximum {{ selectedEvent.availableTickets }} tickets available</small>
+
+              <div *ngIf="ticketTypes.length === 0" class="alert alert-warning">
+                No active ticket types available for this event.
+              </div>
+
+              <div
+                *ngFor="let item of items.controls; let i = index"
+                [formGroupName]="i"
+                style="display: grid; grid-template-columns: 2fr 1fr auto; gap: 0.75rem; align-items: end; margin-bottom: 0.75rem;"
+              >
+                <div class="form-group" style="margin: 0;">
+                  <label class="form-label">Ticket Type</label>
+                  <select class="form-control" formControlName="ticketTypeId">
+                    <option *ngFor="let tt of ticketTypes" [value]="tt.id">
+                      {{ tt.name }} — {{ tt.price === 0 ? 'FREE' : ('$' + tt.price) }} ({{ tt.available }} left)
+                    </option>
+                  </select>
+                </div>
+
+                <div class="form-group" style="margin: 0;">
+                  <label class="form-label">Quantity</label>
+                  <input
+                    type="number"
+                    class="form-control"
+                    formControlName="quantity"
+                    [min]="getTicketTypeById(item.value.ticketTypeId)?.minPerOrder || 1"
+                    [max]="getTicketTypeById(item.value.ticketTypeId)?.maxPerOrder || 10"
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  class="btn btn-danger"
+                  (click)="removeItem(i)"
+                  [disabled]="items.length <= 1"
+                >
+                  <span class="material-icons">delete</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -102,18 +131,16 @@
             </div>
 
             <div *ngIf="selectedEvent" class="summary-content">
-              <div class="summary-row">
-                <span>Ticket Price:</span>
-                <strong>${{ selectedEvent.price }}</strong>
-              </div>
-              <div class="summary-row">
-                <span>Quantity:</span>
-                <strong>{{ reservationForm.get('ticketCount')?.value || 0 }}</strong>
+              <div class="summary-row" *ngFor="let item of items.controls; let i = index">
+                <span>
+                  {{ getTicketTypeById(item.value.ticketTypeId)?.name || 'Ticket' }} × {{ item.value.quantity || 0 }}
+                </span>
+                <strong>${{ getLineTotal(i) }}</strong>
               </div>
               <div class="summary-divider"></div>
               <div class="summary-row total-row">
                 <span>Total Amount:</span>
-                <strong class="total-price">${{ getTotalPrice() }}</strong>
+                <strong class="total-price">{{ getTotalPrice() === 0 ? 'FREE' : ('$' + getTotalPrice()) }}</strong>
               </div>
             </div>
           </div>
@@ -127,7 +154,7 @@
           <button
             type="submit"
             class="btn btn-primary w-full"
-            [disabled]="loading || reservationForm.invalid || !selectedEvent"
+            [disabled]="loading || reservationForm.invalid || !selectedEvent || items.length === 0"
           >
             <span class="material-icons">check</span>
             {{ loading ? 'Creating...' : 'Create Reservation' }}
@@ -136,7 +163,7 @@
 
         <div class="alert alert-info mt-2">
           <span class="material-icons">info</span>
-          <small>You will be able to process payment after creating the reservation</small>
+          <small>Free tickets are confirmed immediately. Paid reservations can be paid on the next screen.</small>
         </div>
       </div>
     </div>

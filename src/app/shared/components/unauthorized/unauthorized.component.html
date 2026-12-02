@@ -1,1 +1,21 @@
-<p>unauthorized works!</p>
+<div class="unauthorized-container">
+  <div class="card unauthorized-card">
+    <div class="card-body text-center">
+      <span class="material-icons lock-icon">gpp_bad</span>
+      <h1>403 — Access Denied</h1>
+      <p class="subtitle">
+        You do not have the required permissions to access this page.
+      </p>
+      <div class="actions">
+        <button type="button" class="btn btn-secondary" (click)="goBack()">
+          <span class="material-icons">arrow_back</span>
+          Go Back
+        </button>
+        <button type="button" class="btn btn-primary" (click)="goHome()">
+          <span class="material-icons">event</span>
+          Browse Events
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

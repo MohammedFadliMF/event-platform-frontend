@@ -4,7 +4,7 @@ export function initializeKeycloak(keycloak: KeycloakService) {
   return () =>
     keycloak.init({
       config: {
-        url: 'http://localhost:8080',
+        url: 'http://keycloak:8080',
         realm: 'event-platform-realm',
         clientId: 'event-angular-frontend',
       },
@@ -15,8 +15,8 @@ export function initializeKeycloak(keycloak: KeycloakService) {
         // checkLoginIframe: true,
         // pkceMethod: 'S256',
       },
-      // enableBearerInterceptor: true,
-      // bearerPrefix: 'Bearer',
-      // bearerExcludedUrls: ['/assets'],
+      enableBearerInterceptor: true,
+      bearerPrefix: 'Bearer',
+      bearerExcludedUrls: ['/assets'],
     });
 }

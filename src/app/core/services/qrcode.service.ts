@@ -23,9 +23,9 @@ export class QRCodeService {
   }
 
   scan(request: QRCodeValidationRequest): Observable<QRCodeValidationResponse> {
-    return this.http.post<QRCodeValidationResponse>(
-      `${this.apiUrl}/scan`,
-      request,
-    );
+    const params = new HttpParams().set('qrCode', request.qrCode);
+    return this.http.post<QRCodeValidationResponse>(`${this.apiUrl}/scan`, null, {
+      params,
+    });
   }
 }

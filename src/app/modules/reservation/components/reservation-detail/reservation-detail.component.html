@@ -101,18 +101,22 @@
               <span class="badge" [ngClass]="getTicketStatusClass(ticket.status)">
                 {{ ticket.status }}
               </span>
-              <span class="ticket-price">${{ ticket.price }}</span>
+              <span class="ticket-price">${{ ticket.pricePaid ?? ticket.price ?? 0 }}</span>
             </div>
             <div class="ticket-body">
               <div class="ticket-info">
                 <span class="material-icons">confirmation_number</span>
-                <span>Seat: {{ ticket.seatNumber }}</span>
+                <span>{{ ticket.ticketTypeName || ticket.type || 'Standard' }}</span>
+              </div>
+              <div class="ticket-info" *ngIf="ticket.ticketCode">
+                <small>Code: <code>{{ ticket.ticketCode }}</code></small>
               </div>
               <div class="qr-section" *ngIf="ticket.qrCode">
-                <div class="qr-placeholder">
-                  <span class="material-icons">qr_code_2</span>
-                  <small>{{ ticket.qrCode }}</small>
-                </div>
+                <img
+                  [src]="'data:image/png;base64,' + ticket.qrCode"
+                  alt="Ticket QR Code"
+                  style="width: 140px; height: 140px; display: block; margin: 0.5rem auto;"
+                />
               </div>
             </div>
           </div>

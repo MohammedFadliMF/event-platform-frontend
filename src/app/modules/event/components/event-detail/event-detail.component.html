@@ -17,8 +17,8 @@
         </button>
         <h1 class="mt-2">{{ event.title }}</h1>
         <span class="badge" [ngClass]="{
-          'badge-success': event.status === 'PUBLISHED',
-          'badge-warning': event.status === 'DRAFT',
+          'badge-success': event.status === 'ACTIVE',
+          'badge-warning': event.status === 'COMPLETED',
           'badge-danger': event.status === 'CANCELLED'
         }">{{ event.status }}</span>
       </div>
@@ -70,7 +70,91 @@
 
           <div class="detail-section">
             <h4>Organizer</h4>
-            <p>{{ event.organizerId }}</p>
+            <p>{{ event.organizerName || 'Organizer' }}</p>
+          </div>
+
+          <div class="detail-section mt-3">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <h4>Ticket Types</h4>
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                *ngIf="canManageTicketTypes()"
+                (click)="showTicketTypeForm = !showTicketTypeForm"
+              >
+                {{ showTicketTypeForm ? 'Close' : '+ Add Ticket Type' }}
+              </button>
+            </div>
+
+            <form
+              *ngIf="showTicketTypeForm"
+              [formGroup]="ticketTypeForm"
+              (ngSubmit)="createTicketType()"
+              class="mt-2"
+              style="padding: 1rem; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 1rem;"
+            >
+              <div class="grid grid-cols-2 gap-2">
+                <div class="form-group">
+                  <label class="form-label">Name *</label>
+                  <input type="text" class="form-control" formControlName="name" placeholder="VIP, Early Bird..." />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Price ($) *</label>
+                  <input type="number" class="form-control" formControlName="price" min="0" step="0.01" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Quota *</label>
+                  <input type="number" class="form-control" formControlName="quota" min="1" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Description</label>
+                  <input type="text" class="form-control" formControlName="description" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Sale Start *</label>
+                  <input type="datetime-local" class="form-control" formControlName="saleStart" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Sale End *</label>
+                  <input type="datetime-local" class="form-control" formControlName="saleEnd" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Min / Order *</label>
+                  <input type="number" class="form-control" formControlName="minPerOrder" min="1" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Max / Order *</label>
+                  <input type="number" class="form-control" formControlName="maxPerOrder" min="1" />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary mt-2" [disabled]="savingTicketType || ticketTypeForm.invalid">
+                {{ savingTicketType ? 'Saving...' : 'Save Ticket Type' }}
+              </button>
+            </form>
+
+            <div *ngIf="ticketTypes.length === 0" class="text-muted">No ticket types configured yet.</div>
+            <div *ngFor="let tt of ticketTypes" style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid #eee;">
+              <div>
+                <strong>{{ tt.name }}</strong>
+                <span class="badge ml-2" [ngClass]="tt.active ? 'badge-success' : 'badge-danger'">
+                  {{ tt.active ? 'ACTIVE' : 'INACTIVE' }}
+                </span>
+                <div style="font-size: 0.85rem; color: #666;">
+                  Available: {{ tt.available }} / {{ tt.quota }} · Order: {{ tt.minPerOrder }}–{{ tt.maxPerOrder }}
+                </div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <strong>{{ tt.price === 0 ? 'FREE' : ('$' + tt.price) }}</strong>
+                <button
+                  type="button"
+                  class="btn btn-danger btn-sm"
+                  *ngIf="tt.active && canManageTicketTypes()"
+                  (click)="deactivateTicketType(tt.id)"
+                >
+                  Deactivate
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -82,8 +166,16 @@
           </div>
           <div class="card-body">
             <div class="price-section">
-              <div class="price-label">Ticket Price</div>
+              <div class="price-label">Standard Ticket</div>
               <div class="price-value">${{ event.price }}</div>
+              <div class="info-row mt-2" *ngIf="event.vipPrice != null">
+                <span>VIP Ticket:</span>
+                <strong>${{ event.vipPrice }}</strong>
+              </div>
+              <div class="info-row" *ngIf="event.earlyBirdPrice != null">
+                <span>Early Bird Ticket:</span>
+                <strong>${{ event.earlyBirdPrice }}</strong>
+              </div>
             </div>
 
             <div class="ticket-info">
@@ -108,13 +200,13 @@
             <button
               class="btn btn-primary w-full mt-3"
               (click)="reserveTickets()"
-              [disabled]="event.availableTickets === 0 || event.status !== 'PUBLISHED'"
+              [disabled]="event.availableTickets === 0 || event.status !== 'ACTIVE'"
             >
               <span class="material-icons">confirmation_number</span>
               {{ event.availableTickets > 0 ? 'Reserve Tickets' : 'Sold Out' }}
             </button>
 
-            <div class="alert alert-warning mt-2" *ngIf="event.status !== 'PUBLISHED'">
+            <div class="alert alert-warning mt-2" *ngIf="event.status !== 'ACTIVE'">
               <span class="material-icons">info</span>
               This event is {{ event.status.toLowerCase() }}
             </div>

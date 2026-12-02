@@ -1,0 +1,37 @@
+.unauthorized-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 70vh;
+  padding: 2rem;
+}
+
+.unauthorized-card {
+  max-width: 480px;
+  width: 100%;
+  text-align: center;
+  padding: 2rem 1.5rem;
+}
+
+.lock-icon {
+  font-size: 64px;
+  color: #dc3545;
+  margin-bottom: 1rem;
+}
+
+h1 {
+  font-size: 1.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.subtitle {
+  color: #6c757d;
+  margin-bottom: 1.5rem;
+}
+
+.actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}

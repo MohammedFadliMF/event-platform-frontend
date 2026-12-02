@@ -18,6 +18,12 @@ export class SidebarComponent implements OnInit {
     { label: 'Dashboard', icon: 'dashboard', route: '/dashboard' },
     { label: 'Events', icon: 'event', route: '/events' },
     {
+      label: 'My Events',
+      icon: 'event_available',
+      route: '/events/my-events',
+      roles: ['ORGANIZER'],
+    },
+    {
       label: 'Categories',
       icon: 'category',
       route: '/categories',

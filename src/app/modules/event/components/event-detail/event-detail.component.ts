@@ -1,7 +1,10 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { EventService } from '../../../../core/services/event.service';
+import { TicketTypeService } from '../../../../core/services/ticket-type.service';
 import { EventDTO } from '../../../../models/event.model';
+import { TicketTypeDTO } from '../../../../models/ticket-type.model';
 import { AuthService } from '../../../../core/services/auth.service';
 
 @Component({
@@ -11,20 +14,40 @@ import { AuthService } from '../../../../core/services/auth.service';
 })
 export class EventDetailComponent implements OnInit {
   event: EventDTO | null = null;
+  ticketTypes: TicketTypeDTO[] = [];
+  ticketTypeForm: FormGroup;
+  showTicketTypeForm = false;
+  savingTicketType = false;
   loading = true;
   error: string | null = null;
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
+    private fb: FormBuilder,
     private eventService: EventService,
+    private ticketTypeService: TicketTypeService,
     public authService: AuthService
-  ) {}
+  ) {
+    const now = new Date();
+    const nextMonth = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+    this.ticketTypeForm = this.fb.group({
+      name: ['', [Validators.required, Validators.minLength(2)]],
+      description: [''],
+      price: [0, [Validators.required, Validators.min(0)]],
+      quota: [10, [Validators.required, Validators.min(1)]],
+      saleStart: [now.toISOString().slice(0, 16), Validators.required],
+      saleEnd: [nextMonth.toISOString().slice(0, 16), Validators.required],
+      minPerOrder: [1, [Validators.required, Validators.min(1)]],
+      maxPerOrder: [10, [Validators.required, Validators.min(1)]]
+    });
+  }
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
       this.loadEvent(id);
+      this.loadTicketTypes(id);
     }
   }
 
@@ -40,6 +63,60 @@ export class EventDetailComponent implements OnInit {
         this.loading = false;
         console.error('Error loading event:', err);
       }
+    });
+  }
+
+  loadTicketTypes(eventId: string): void {
+    this.ticketTypeService.getByEvent(eventId).subscribe({
+      next: (types) => (this.ticketTypes = types),
+      error: (err) => console.error('Error loading ticket types:', err)
+    });
+  }
+
+  canManageTicketTypes(): boolean {
+    if (!this.event) return false;
+    return this.authService.isAdmin() ||
+      (this.authService.isOrganizer() && this.event.organizerId === this.authService.getUserId());
+  }
+
+  createTicketType(): void {
+    if (!this.event || this.ticketTypeForm.invalid) return;
+    this.savingTicketType = true;
+    const val = this.ticketTypeForm.value;
+    const toIso = (s: string) => (s && s.length === 16 ? `${s}:00` : s);
+
+    this.ticketTypeService.create(this.event.id, {
+      name: val.name,
+      description: val.description,
+      price: Number(val.price),
+      quota: Number(val.quota),
+      saleStart: toIso(val.saleStart),
+      saleEnd: toIso(val.saleEnd),
+      minPerOrder: Number(val.minPerOrder),
+      maxPerOrder: Number(val.maxPerOrder)
+    }).subscribe({
+      next: () => {
+        this.savingTicketType = false;
+        this.showTicketTypeForm = false;
+        this.ticketTypeForm.patchValue({ name: '', description: '' });
+        this.loadTicketTypes(this.event!.id);
+        this.loadEvent(this.event!.id);
+      },
+      error: (err) => {
+        this.savingTicketType = false;
+        alert(err?.error?.detail || err?.error?.message || 'Failed to create ticket type');
+      }
+    });
+  }
+
+  deactivateTicketType(typeId: number): void {
+    if (!this.event || !confirm('Deactivate this ticket type?')) return;
+    this.ticketTypeService.deactivate(this.event.id, typeId).subscribe({
+      next: () => {
+        this.loadTicketTypes(this.event!.id);
+        this.loadEvent(this.event!.id);
+      },
+      error: (err) => alert(err?.error?.detail || 'Failed to deactivate ticket type')
     });
   }
 

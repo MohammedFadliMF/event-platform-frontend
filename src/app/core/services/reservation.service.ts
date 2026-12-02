@@ -28,7 +28,7 @@ export class ReservationService {
   }
 
   getMyReservations(): Observable<ReservationDTO[]> {
-    return this.http.get<ReservationDTO[]>(`${this.apiUrl}/myreservations`);
+    return this.http.get<ReservationDTO[]>(`${this.apiUrl}/my-reservations`);
   }
 
   getById(id: string): Observable<ReservationDTO> {

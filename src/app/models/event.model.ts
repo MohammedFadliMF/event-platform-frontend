@@ -1,4 +1,4 @@
-export type EventStatus = 'DRAFT' | 'PUBLISHED' | 'CANCELLED';
+export type EventStatus = 'ACTIVE' | 'CANCELLED' | 'COMPLETED';
 
 export interface EventDTO {
   id: string;
@@ -12,10 +12,13 @@ export interface EventDTO {
     name: string;
   };
   price: number;
+  vipPrice?: number;
+  earlyBirdPrice?: number;
   totalTickets: number;
   availableTickets: number;
   status: EventStatus;
   organizerId: string;
+  organizerName?: string;
   createdAt: string;
 }
 
@@ -27,6 +30,8 @@ export interface CreateEventRequest {
   endDate: string;
   categoryId: string;
   price: number;
+  vipPrice?: number;
+  earlyBirdPrice?: number;
   totalTickets: number;
   status: EventStatus;
 }
@@ -39,6 +44,8 @@ export interface UpdateEventRequest {
   endDate: string;
   categoryId: string;
   price: number;
+  vipPrice?: number;
+  earlyBirdPrice?: number;
   totalTickets: number;
   status: EventStatus;
 }
