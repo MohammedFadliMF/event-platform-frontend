@@ -45,7 +45,7 @@ export class ReservationListComponent implements OnInit {
   applyFilters(): void {
     if (this.filterEventId) {
       this.filteredReservations = this.reservations.filter(
-        r => r.eventId === this.filterEventId
+        r => String(r.eventId) === String(this.filterEventId)
       );
     } else {
       this.filteredReservations = [...this.reservations];

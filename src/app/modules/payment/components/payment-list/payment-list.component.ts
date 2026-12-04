@@ -43,7 +43,8 @@ export class PaymentListComponent implements OnInit {
 
   getStatusClass(status: string): string {
     const classes: any = {
-      'PAID': 'badge-success',
+      'COMPLETED': 'badge-success',
+      'PENDING': 'badge-warning',
       'FAILED': 'badge-danger',
       'REFUNDED': 'badge-warning'
     };
@@ -52,9 +53,9 @@ export class PaymentListComponent implements OnInit {
 
   getMethodIcon(method: string): string {
     const icons: any = {
-      'CARD': 'credit_card',
-      'PAYPAL': 'account_balance',
-      'CASH': 'attach_money'
+      'CREDIT_CARD': 'credit_card',
+      'PAYPAL': 'account_balance_wallet',
+      'BANK_TRANSFER': 'account_balance'
     };
     return icons[method] || 'payment';
   }

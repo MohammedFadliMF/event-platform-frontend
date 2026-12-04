@@ -25,13 +25,13 @@
         <tbody>
         <tr *ngFor="let payment of payments">
           <td>
-            <code>{{ payment.id.substring(0, 8) }}...</code>
+            <code>#{{ payment.id }}</code>
           </td>
           <td *ngIf="authService.isAdmin()">
-            <code>{{ payment.userId.substring(0, 8) }}...</code>
+            <code>{{ payment.userId || '-' }}</code>
           </td>
           <td>
-            <code>{{ payment.reservationId.substring(0, 8) }}...</code>
+            <code>#{{ payment.reservationId }}</code>
           </td>
           <td class="amount-cell">${{ payment.amount }}</td>
           <td>

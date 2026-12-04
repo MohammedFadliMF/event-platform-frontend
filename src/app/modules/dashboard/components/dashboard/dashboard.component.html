@@ -89,7 +89,7 @@
             </thead>
             <tbody>
               <tr *ngFor="let reservation of recentReservations">
-                <td>{{ reservation.id.substring(0, 8) }}...</td>
+                <td>#{{ reservation.id }}</td>
                 <td>{{ reservation.createdAt | date:'short' }}</td>
                 <td>
                   <span class="badge" [ngClass]="{

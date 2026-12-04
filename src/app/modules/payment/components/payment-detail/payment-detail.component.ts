@@ -88,7 +88,7 @@ export class PaymentDetailComponent implements OnInit {
 
   getStatusClass(status: string): string {
     const classes: any = {
-      'PAID': 'badge-success',
+      'COMPLETED': 'badge-success',
       'FAILED': 'badge-danger',
       'REFUNDED': 'badge-warning'
     };

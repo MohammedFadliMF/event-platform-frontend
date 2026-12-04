@@ -16,7 +16,7 @@ export class ProcessPaymentComponent implements OnInit {
   reservation: ReservationDTO | null = null;
   loading = false;
   loadingReservation = true;
-  paymentMethods: PaymentMethod[] = ['CARD', 'PAYPAL', 'CASH'];
+  paymentMethods: PaymentMethod[] = ['CREDIT_CARD', 'PAYPAL', 'BANK_TRANSFER'];
 
   constructor(
     private fb: FormBuilder,
@@ -27,7 +27,7 @@ export class ProcessPaymentComponent implements OnInit {
   ) {
     this.paymentForm = this.fb.group({
       reservationId: ['', Validators.required],
-      paymentMethod: ['CARD', Validators.required]
+      paymentMethod: ['CREDIT_CARD', Validators.required]
     });
   }
 
@@ -71,7 +71,12 @@ export class ProcessPaymentComponent implements OnInit {
     }
 
     this.loading = true;
-    this.paymentService.process(this.paymentForm.value).subscribe({
+    const val = this.paymentForm.value;
+    this.paymentService.process({
+      reservationId: Number(val.reservationId),
+      amount: Number(this.reservation?.totalAmount ?? 0),
+      paymentMethod: val.paymentMethod
+    }).subscribe({
       next: (payment) => {
         alert('Payment processed successfully!');
         this.router.navigate(['/payments', payment.id]);
@@ -94,18 +99,18 @@ export class ProcessPaymentComponent implements OnInit {
 
   getMethodIcon(method: PaymentMethod): string {
     const icons: any = {
-      'CARD': 'credit_card',
-      'PAYPAL': 'account_balance',
-      'CASH': 'attach_money'
+      'CREDIT_CARD': 'credit_card',
+      'PAYPAL': 'account_balance_wallet',
+      'BANK_TRANSFER': 'account_balance'
     };
     return icons[method] || 'payment';
   }
 
   getMethodDescription(method: PaymentMethod): string {
     const descriptions: any = {
-      'CARD': 'Pay securely with credit or debit card',
+      'CREDIT_CARD': 'Pay securely with credit or debit card',
       'PAYPAL': 'Pay with your PayPal account',
-      'CASH': 'Pay with cash at the venue'
+      'BANK_TRANSFER': 'Pay via direct bank transfer'
     };
     return descriptions[method] || '';
   }

@@ -67,7 +67,7 @@ export class DashboardComponent implements OnInit {
       this.paymentService.getAll().subscribe({
         next: (payments) => {
           this.totalRevenue = payments
-            .filter((p) => p.status === 'PAID')
+            .filter((p) => p.status === 'COMPLETED')
             .reduce((sum, p) => sum + p.amount, 0);
           this.recentPayments = payments.slice(0, 5);
         },

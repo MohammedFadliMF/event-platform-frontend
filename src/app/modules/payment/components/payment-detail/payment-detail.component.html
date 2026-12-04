@@ -70,7 +70,7 @@
             <button
               class="btn btn-danger w-full"
               (click)="refundPayment()"
-              *ngIf="(authService.isAdmin() || authService.isOrganizer()) && payment.status === 'PAID'"
+              *ngIf="(authService.isAdmin() || authService.isOrganizer()) && payment.status === 'COMPLETED'"
             >
               <span class="material-icons">undo</span>
               Refund Payment

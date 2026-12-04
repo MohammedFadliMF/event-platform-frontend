@@ -24,10 +24,10 @@
         <tbody>
         <tr *ngFor="let reservation of filteredReservations">
           <td>
-            <code>{{ reservation.id.substring(0, 8) }}...</code>
+            <code>#{{ reservation.id }}</code>
           </td>
           <td>
-            <strong>Event #{{ reservation.eventId.substring(0, 8) }}</strong>
+            <strong>Event #{{ reservation.eventId }}</strong>
           </td>
           <td>{{ reservation.createdAt | date:'short' }}</td>
           <td>

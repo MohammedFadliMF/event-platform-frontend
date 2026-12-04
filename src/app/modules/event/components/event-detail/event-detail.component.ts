@@ -17,6 +17,7 @@ export class EventDetailComponent implements OnInit {
   ticketTypes: TicketTypeDTO[] = [];
   ticketTypeForm: FormGroup;
   showTicketTypeForm = false;
+  editingTicketTypeId: number | null = null;
   savingTicketType = false;
   loading = true;
   error: string | null = null;
@@ -79,13 +80,45 @@ export class EventDetailComponent implements OnInit {
       (this.authService.isOrganizer() && this.event.organizerId === this.authService.getUserId());
   }
 
-  createTicketType(): void {
+  openCreateTicketType(): void {
+    this.editingTicketTypeId = null;
+    const now = new Date();
+    const nextMonth = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+    this.ticketTypeForm.reset({
+      name: '',
+      description: '',
+      price: 0,
+      quota: 10,
+      saleStart: now.toISOString().slice(0, 16),
+      saleEnd: nextMonth.toISOString().slice(0, 16),
+      minPerOrder: 1,
+      maxPerOrder: 10
+    });
+    this.showTicketTypeForm = true;
+  }
+
+  openEditTicketType(tt: TicketTypeDTO): void {
+    this.editingTicketTypeId = tt.id;
+    this.ticketTypeForm.patchValue({
+      name: tt.name,
+      description: tt.description || '',
+      price: tt.price,
+      quota: tt.quota,
+      saleStart: tt.saleStart ? tt.saleStart.slice(0, 16) : '',
+      saleEnd: tt.saleEnd ? tt.saleEnd.slice(0, 16) : '',
+      minPerOrder: tt.minPerOrder,
+      maxPerOrder: tt.maxPerOrder
+    });
+    this.showTicketTypeForm = true;
+  }
+
+  saveTicketType(): void {
     if (!this.event || this.ticketTypeForm.invalid) return;
     this.savingTicketType = true;
     const val = this.ticketTypeForm.value;
     const toIso = (s: string) => (s && s.length === 16 ? `${s}:00` : s);
 
-    this.ticketTypeService.create(this.event.id, {
+    const payload = {
       name: val.name,
       description: val.description,
       price: Number(val.price),
@@ -94,17 +127,23 @@ export class EventDetailComponent implements OnInit {
       saleEnd: toIso(val.saleEnd),
       minPerOrder: Number(val.minPerOrder),
       maxPerOrder: Number(val.maxPerOrder)
-    }).subscribe({
+    };
+
+    const req$ = this.editingTicketTypeId
+      ? this.ticketTypeService.update(this.event.id, this.editingTicketTypeId, payload)
+      : this.ticketTypeService.create(this.event.id, payload);
+
+    req$.subscribe({
       next: () => {
         this.savingTicketType = false;
         this.showTicketTypeForm = false;
-        this.ticketTypeForm.patchValue({ name: '', description: '' });
+        this.editingTicketTypeId = null;
         this.loadTicketTypes(this.event!.id);
         this.loadEvent(this.event!.id);
       },
       error: (err) => {
         this.savingTicketType = false;
-        alert(err?.error?.detail || err?.error?.message || 'Failed to create ticket type');
+        alert(err?.error?.detail || err?.error?.message || 'Failed to save ticket type');
       }
     });
   }

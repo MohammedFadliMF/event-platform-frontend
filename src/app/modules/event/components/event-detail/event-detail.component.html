@@ -80,7 +80,7 @@
                 type="button"
                 class="btn btn-secondary btn-sm"
                 *ngIf="canManageTicketTypes()"
-                (click)="showTicketTypeForm = !showTicketTypeForm"
+                (click)="showTicketTypeForm ? (showTicketTypeForm = false) : openCreateTicketType()"
               >
                 {{ showTicketTypeForm ? 'Close' : '+ Add Ticket Type' }}
               </button>
@@ -89,10 +89,13 @@
             <form
               *ngIf="showTicketTypeForm"
               [formGroup]="ticketTypeForm"
-              (ngSubmit)="createTicketType()"
+              (ngSubmit)="saveTicketType()"
               class="mt-2"
               style="padding: 1rem; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 1rem;"
             >
+              <h5 style="margin-bottom: 0.75rem;">
+                {{ editingTicketTypeId ? 'Edit Ticket Type' : 'New Ticket Type' }}
+              </h5>
               <div class="grid grid-cols-2 gap-2">
                 <div class="form-group">
                   <label class="form-label">Name *</label>
@@ -143,8 +146,16 @@
                   Available: {{ tt.available }} / {{ tt.quota }} · Order: {{ tt.minPerOrder }}–{{ tt.maxPerOrder }}
                 </div>
               </div>
-              <div style="display: flex; align-items: center; gap: 0.75rem;">
+              <div style="display: flex; align-items: center; gap: 0.5rem;">
                 <strong>{{ tt.price === 0 ? 'FREE' : ('$' + tt.price) }}</strong>
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-sm"
+                  *ngIf="canManageTicketTypes()"
+                  (click)="openEditTicketType(tt)"
+                >
+                  Edit
+                </button>
                 <button
                   type="button"
                   class="btn btn-danger btn-sm"
