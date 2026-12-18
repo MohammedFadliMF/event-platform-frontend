@@ -1,6 +1,11 @@
 import { Component, OnInit } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ReservationService } from '../../../../core/services/reservation.service';
+import { AuthService } from '../../../../core/services/auth.service';
+import { ToastService } from '../../../../core/services/toast.service';
+import { ConfirmDialogService } from '../../../../core/services/confirm-dialog.service';
+import { extractProblemDetailMessage } from '../../../../core/interceptors/http-error.interceptor';
 import { ReservationDTO } from '../../../../models/reservation.model';
 
 @Component({
@@ -16,8 +21,11 @@ export class ReservationListComponent implements OnInit {
 
   constructor(
     private reservationService: ReservationService,
+    private authService: AuthService,
     private router: Router,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private toastService: ToastService,
+    private confirmDialogService: ConfirmDialogService
   ) {}
 
   ngOnInit(): void {
@@ -29,14 +37,19 @@ export class ReservationListComponent implements OnInit {
 
   loadReservations(): void {
     this.loading = true;
-    this.reservationService.getMyReservations().subscribe({
+    const req$ =
+      this.filterEventId && (this.authService.isOrganizer() || this.authService.isAdmin())
+        ? this.reservationService.getByEvent(this.filterEventId)
+        : this.reservationService.getMyReservations();
+
+    req$.subscribe({
       next: (data) => {
         this.reservations = data;
         this.applyFilters();
         this.loading = false;
       },
-      error: (err) => {
-        console.error('Error loading reservations', err);
+      error: (err: HttpErrorResponse) => {
+        this.toastService.showError(extractProblemDetailMessage(err));
         this.loading = false;
       }
     });
@@ -56,26 +69,32 @@ export class ReservationListComponent implements OnInit {
     this.router.navigate(['/reservations', id]);
   }
 
-  cancelReservation(reservation: ReservationDTO): void {
-    if (confirm('Are you sure you want to cancel this reservation?')) {
-      this.reservationService.cancel(reservation.id).subscribe({
-        next: () => {
-          alert('Reservation cancelled successfully');
-          this.loadReservations();
-        },
-        error: (err) => {
-          alert('Failed to cancel reservation');
-          console.error('Error cancelling reservation:', err);
-        }
-      });
-    }
+  async cancelReservation(reservation: ReservationDTO): Promise<void> {
+    const confirmed = await this.confirmDialogService.confirm({
+      title: 'Cancel Reservation',
+      message: 'Are you sure you want to cancel this reservation?',
+      confirmLabel: 'Cancel Reservation',
+      danger: true
+    });
+    if (!confirmed) return;
+
+    this.reservationService.cancel(reservation.id).subscribe({
+      next: () => {
+        this.toastService.showSuccess('Reservation cancelled successfully');
+        this.loadReservations();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.toastService.showError(extractProblemDetailMessage(err));
+      }
+    });
   }
 
   getStatusClass(status: string): string {
-    const classes: any = {
-      'CONFIRMED': 'badge-success',
-      'PENDING': 'badge-warning',
-      'CANCELLED': 'badge-danger'
+    const classes: Record<string, string> = {
+      CONFIRMED: 'badge-success',
+      PENDING: 'badge-warning',
+      CANCELLED: 'badge-danger',
+      EXPIRED: 'badge-danger'
     };
     return classes[status] || 'badge-info';
   }

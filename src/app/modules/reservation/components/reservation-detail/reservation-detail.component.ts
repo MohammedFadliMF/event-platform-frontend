@@ -1,14 +1,22 @@
 import { Component, OnInit } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ReservationService } from '../../../../core/services/reservation.service';
 import { PaymentService } from '../../../../core/services/payment.service';
-import { ReservationDTO } from '../../../../models/reservation.model';
-import { PaymentDTO } from '../../../../models/payment.model';
+import { ToastService } from '../../../../core/services/toast.service';
+import { ConfirmDialogService } from '../../../../core/services/confirm-dialog.service';
+import { extractProblemDetailMessage } from '../../../../core/interceptors/http-error.interceptor';
+import {
+  ReservationDTO,
+  ReservationStatus,
+  TicketStatus,
+} from '../../../../models/reservation.model';
+import { PaymentDTO, PaymentStatus } from '../../../../models/payment.model';
 
 @Component({
   selector: 'app-reservation-detail',
   templateUrl: './reservation-detail.component.html',
-  styleUrls: ['./reservation-detail.component.css']
+  styleUrls: ['./reservation-detail.component.css'],
 })
 export class ReservationDetailComponent implements OnInit {
   reservation: ReservationDTO | null = null;
@@ -20,7 +28,9 @@ export class ReservationDetailComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private reservationService: ReservationService,
-    private paymentService: PaymentService
+    private paymentService: PaymentService,
+    private toastService: ToastService,
+    private confirmDialogService: ConfirmDialogService,
   ) {}
 
   ngOnInit(): void {
@@ -36,12 +46,12 @@ export class ReservationDetailComponent implements OnInit {
       next: (data) => {
         this.reservation = data;
         this.loading = false;
-        this.loadPayment(id);
+        this.loadPayment(data.id);
       },
-      error: (err) => {
-        console.error('Error loading reservation', err);
+      error: (err: HttpErrorResponse) => {
+        this.toastService.showError(extractProblemDetailMessage(err));
         this.loading = false;
-      }
+      },
     });
   }
 
@@ -52,54 +62,74 @@ export class ReservationDetailComponent implements OnInit {
         this.payment = data;
         this.loadingPayment = false;
       },
-      error: (err) => {
-        console.log('No payment found for this reservation');
+      error: () => {
+        this.payment = null;
         this.loadingPayment = false;
-      }
+      },
     });
   }
 
   processPayment(): void {
     if (this.reservation) {
       this.router.navigate(['/payments/process'], {
-        queryParams: { reservationId: this.reservation.id }
+        queryParams: { reservationId: this.reservation.id },
       });
     }
   }
 
-  cancelReservation(): void {
-    if (this.reservation && confirm('Are you sure you want to cancel this reservation?')) {
-      this.reservationService.cancel(this.reservation.id).subscribe({
-        next: () => {
-          alert('Reservation cancelled successfully');
-          this.router.navigate(['/reservations']);
-        },
-        error: (err) => {
-          alert('Failed to cancel reservation');
-          console.error('Error:', err);
-        }
-      });
-    }
+  async cancelReservation(): Promise<void> {
+    if (!this.reservation) return;
+    const confirmed = await this.confirmDialogService.confirm({
+      title: 'Cancel Reservation',
+      message: 'Are you sure you want to cancel this reservation?',
+      confirmLabel: 'Cancel Reservation',
+      danger: true,
+    });
+    if (!confirmed) return;
+
+    this.reservationService.cancel(this.reservation.id).subscribe({
+      next: () => {
+        this.toastService.showSuccess('Reservation cancelled successfully');
+        this.loadReservation(this.reservation!.id);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.toastService.showError(extractProblemDetailMessage(err));
+      },
+    });
   }
 
   goBack(): void {
     this.router.navigate(['/reservations']);
   }
 
-  getStatusClass(status: string): string {
-    const classes: any = {
-      'CONFIRMED': 'badge-success',
-      'PENDING': 'badge-warning',
-      'CANCELLED': 'badge-danger'
+  getStatusClass(status: ReservationStatus): string {
+    const classes: Record<ReservationStatus, string> = {
+      CONFIRMED: 'badge-success',
+      PENDING: 'badge-warning',
+      CANCELLED: 'badge-danger',
+      EXPIRED: 'badge-danger',
     };
     return classes[status] || 'badge-info';
   }
 
-  getTicketStatusClass(status: string): string {
-    const classes: any = {
-      'AVAILABLE': 'badge-success',
-      'RESERVED': 'badge-warning',
-      'USED': 'badge-info'
+  getTicketStatusClass(status: TicketStatus): string {
+    const classes: Record<TicketStatus, string> = {
+      RESERVED: 'badge-warning',
+      SOLD: 'badge-success',
+      USED: 'badge-info',
+      CANCELLED: 'badge-danger',
+      EXPIRED: 'badge-danger',
+      REFUNDED: 'badge-warning',
+    };
+    return classes[status] || 'badge-info';
+  }
+
+  getPaymentStatusClass(status: PaymentStatus): string {
+    const classes: Record<PaymentStatus, string> = {
+      COMPLETED: 'badge-success',
+      PENDING: 'badge-warning',
+      FAILED: 'badge-danger',
+      REFUNDED: 'badge-warning',
     };
     return classes[status] || 'badge-info';
   }

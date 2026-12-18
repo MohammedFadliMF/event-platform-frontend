@@ -24,8 +24,7 @@ export interface TicketDTO {
 
 export interface ReservationDTO {
   id: string;
-  userKeycloakId?: string;
-  userId?: string;
+  userKeycloakId: string;
   eventId: string;
   tickets: TicketDTO[];
   status: ReservationStatus;

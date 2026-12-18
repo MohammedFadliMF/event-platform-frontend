@@ -38,7 +38,6 @@ export class SidebarComponent implements OnInit {
       roles: ['ADMIN', 'ORGANIZER'],
     },
     { label: 'Statistics', icon: 'analytics', route: '/statistics' },
-    { label: 'Settings', icon: 'settings', route: '/settings' },
   ];
 
   filteredMenuItems: MenuItem[] = [];

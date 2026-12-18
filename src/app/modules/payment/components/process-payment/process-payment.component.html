@@ -80,6 +80,11 @@
               <div class="amount-value">${{ reservation.totalAmount }}</div>
             </div>
 
+            <div class="alert alert-danger mt-3" *ngIf="errorMessage">
+              <span class="material-icons">error</span>
+              <span>{{ errorMessage }}</span>
+            </div>
+
             <div class="form-actions">
               <button
                 type="button"
@@ -104,23 +109,12 @@
 
         <div class="card security-info mt-3">
           <div class="security-header">
-            <span class="material-icons">lock</span>
-            <strong>Secure Payment</strong>
+            <span class="material-icons">info</span>
+            <strong>Simulated Checkout</strong>
           </div>
-          <ul class="security-list">
-            <li>
-              <span class="material-icons">check_circle</span>
-              <span>256-bit SSL encryption</span>
-            </li>
-            <li>
-              <span class="material-icons">check_circle</span>
-              <span>PCI DSS compliant</span>
-            </li>
-            <li>
-              <span class="material-icons">check_circle</span>
-              <span>Secure transaction</span>
-            </li>
-          </ul>
+          <p class="mt-2">
+            Amount is verified server-side from your reservation. No card details are collected or stored.
+          </p>
         </div>
       </div>
     </div>

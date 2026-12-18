@@ -1,8 +1,12 @@
 import { Component, OnInit } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { EventService } from '../../../../core/services/event.service';
 import { CategoryService } from '../../../../core/services/category.service';
+import { ToastService } from '../../../../core/services/toast.service';
+import { extractProblemDetailMessage } from '../../../../core/interceptors/http-error.interceptor';
+import { toLocalInputValue } from '../../../../core/utils/date-utils';
 import { CategoryDTO } from '../../../../models/category.model';
 import { EventStatus } from '../../../../models/event.model';
 
@@ -25,7 +29,8 @@ export class EventFormComponent implements OnInit {
     private eventService: EventService,
     private categoryService: CategoryService,
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    private toastService: ToastService
   ) {
     this.eventForm = this.fb.group({
       title: ['', [Validators.required, Validators.minLength(3)]],
@@ -57,9 +62,8 @@ export class EventFormComponent implements OnInit {
         this.categories = data;
         this.loadingCategories = false;
       },
-      error: (err) => {
-        console.error('Failed to load categories', err);
-        alert('Failed to load categories. Please refresh the page.');
+      error: (err: HttpErrorResponse) => {
+        this.toastService.showError(extractProblemDetailMessage(err));
         this.loadingCategories = false;
       }
     });
@@ -82,9 +86,8 @@ export class EventFormComponent implements OnInit {
         });
         this.loading = false;
       },
-      error: (err) => {
-        console.error('Failed to load event', err);
-        alert('Failed to load event');
+      error: (err: HttpErrorResponse) => {
+        this.toastService.showError(extractProblemDetailMessage(err));
         this.router.navigate(['/events']);
         this.loading = false;
       }
@@ -92,8 +95,7 @@ export class EventFormComponent implements OnInit {
   }
 
   formatDateForInput(dateString: string): string {
-    const date = new Date(dateString);
-    return date.toISOString().slice(0, 16);
+    return toLocalInputValue(dateString);
   }
 
   onSubmit(): void {
@@ -113,24 +115,22 @@ export class EventFormComponent implements OnInit {
     if (this.isEditMode && this.eventId) {
       this.eventService.update(this.eventId, formValue).subscribe({
         next: (event) => {
-          alert('Event updated successfully!');
+          this.toastService.showSuccess('Event updated successfully!');
           this.router.navigate(['/events', event.id]);
         },
-        error: (err) => {
-          alert('Failed to update event');
-          console.error('Error updating event:', err);
+        error: (err: HttpErrorResponse) => {
+          this.toastService.showError(extractProblemDetailMessage(err));
           this.loading = false;
         }
       });
     } else {
       this.eventService.create(formValue).subscribe({
         next: (event) => {
-          alert('Event created successfully!');
+          this.toastService.showSuccess('Event created successfully!');
           this.router.navigate(['/events', event.id]);
         },
-        error: (err) => {
-          alert('Failed to create event');
-          console.error('Error creating event:', err);
+        error: (err: HttpErrorResponse) => {
+          this.toastService.showError(extractProblemDetailMessage(err));
           this.loading = false;
         }
       });

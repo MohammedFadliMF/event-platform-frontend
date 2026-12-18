@@ -1,7 +1,10 @@
 import { Component, OnInit } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CategoryService } from '../../../../core/services/category.service';
+import { ToastService } from '../../../../core/services/toast.service';
+import { extractProblemDetailMessage } from '../../../../core/interceptors/http-error.interceptor';
 
 @Component({
   selector: 'app-category-form',
@@ -18,7 +21,8 @@ export class CategoryFormComponent implements OnInit {
     private fb: FormBuilder,
     private categoryService: CategoryService,
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    private toastService: ToastService
   ) {
     this.categoryForm = this.fb.group({
       name: ['', [Validators.required, Validators.minLength(2)]],
@@ -44,9 +48,8 @@ export class CategoryFormComponent implements OnInit {
         });
         this.loading = false;
       },
-      error: (err) => {
-        console.error('Failed to load category', err);
-        alert('Failed to load category');
+      error: (err: HttpErrorResponse) => {
+        this.toastService.showError(extractProblemDetailMessage(err));
         this.router.navigate(['/categories']);
         this.loading = false;
       }
@@ -70,24 +73,22 @@ export class CategoryFormComponent implements OnInit {
     if (this.isEditMode && this.categoryId) {
       this.categoryService.update(this.categoryId, formValue).subscribe({
         next: () => {
-          alert('Category updated successfully!');
+          this.toastService.showSuccess('Category updated successfully!');
           this.router.navigate(['/categories']);
         },
-        error: (err) => {
-          alert('Failed to update category');
-          console.error('Error updating category:', err);
+        error: (err: HttpErrorResponse) => {
+          this.toastService.showError(extractProblemDetailMessage(err));
           this.loading = false;
         }
       });
     } else {
       this.categoryService.create(formValue).subscribe({
         next: () => {
-          alert('Category created successfully!');
+          this.toastService.showSuccess('Category created successfully!');
           this.router.navigate(['/categories']);
         },
-        error: (err) => {
-          alert('Failed to create category');
-          console.error('Error creating category:', err);
+        error: (err: HttpErrorResponse) => {
+          this.toastService.showError(extractProblemDetailMessage(err));
           this.loading = false;
         }
       });

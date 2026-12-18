@@ -34,7 +34,7 @@
             </div>
             <div class="info-item">
               <label>User ID</label>
-              <code>{{ reservation.userId }}</code>
+              <code>{{ reservation.userKeycloakId }}</code>
             </div>
             <div class="info-item">
               <label>Created At</label>
@@ -42,7 +42,7 @@
             </div>
             <div class="info-item">
               <label>Total Amount</label>
-              <span class="amount">${{ reservation.totalAmount }}</span>
+              <span class="amount">{{ reservation.totalAmount }} {{ payment?.currency || 'MAD' }}</span>
             </div>
             <div class="info-item">
               <label>Number of Tickets</label>
@@ -61,29 +61,49 @@
             <button
               class="btn btn-primary w-full mb-2"
               (click)="processPayment()"
-              *ngIf="reservation.status === 'PENDING' && !payment"
+              *ngIf="reservation.status === 'PENDING' && (!payment || payment.status === 'FAILED')"
             >
               <span class="material-icons">payment</span>
-              Process Payment
+              {{ payment?.status === 'FAILED' ? 'Retry Payment' : 'Process Payment' }}
             </button>
 
             <button
               class="btn btn-danger w-full"
               (click)="cancelReservation()"
-              *ngIf="reservation.status !== 'CANCELLED'"
+              *ngIf="reservation.status === 'PENDING' || reservation.status === 'CONFIRMED'"
             >
               <span class="material-icons">cancel</span>
               Cancel Reservation
             </button>
 
-            <div class="alert alert-success mt-2" *ngIf="payment">
+            <div class="alert alert-success mt-2" *ngIf="payment?.status === 'COMPLETED'">
               <span class="material-icons">check_circle</span>
               Payment completed
+            </div>
+
+            <div class="alert alert-danger mt-2" *ngIf="payment?.status === 'FAILED'">
+              <span class="material-icons">error</span>
+              Previous payment failed. You can retry payment.
+            </div>
+
+            <div class="alert alert-warning mt-2" *ngIf="payment?.status === 'REFUNDED'">
+              <span class="material-icons">undo</span>
+              Payment has been refunded
+            </div>
+
+            <div class="alert alert-warning mt-2" *ngIf="payment?.status === 'PENDING'">
+              <span class="material-icons">schedule</span>
+              Payment is pending
             </div>
 
             <div class="alert alert-warning mt-2" *ngIf="reservation.status === 'CANCELLED'">
               <span class="material-icons">info</span>
               This reservation has been cancelled
+            </div>
+
+            <div class="alert alert-danger mt-2" *ngIf="reservation.status === 'EXPIRED'">
+              <span class="material-icons">timer_off</span>
+              This reservation has expired
             </div>
           </div>
         </div>
@@ -136,7 +156,7 @@
           </div>
           <div class="info-item">
             <label>Amount</label>
-            <span class="amount">${{ payment.amount }}</span>
+            <span class="amount">{{ payment.amount }} {{ payment.currency || 'MAD' }}</span>
           </div>
           <div class="info-item">
             <label>Method</label>
@@ -144,7 +164,7 @@
           </div>
           <div class="info-item">
             <label>Status</label>
-            <span class="badge badge-success">{{ payment.status }}</span>
+            <span class="badge" [ngClass]="getPaymentStatusClass(payment.status)">{{ payment.status }}</span>
           </div>
           <div class="info-item">
             <label>Payment Date</label>

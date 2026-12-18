@@ -1,7 +1,11 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { PaymentDTO, ProcessPaymentRequest } from '../../models/payment.model';
+import {
+  PageResponse,
+  PaymentDTO,
+  ProcessPaymentRequest,
+} from '../../models/payment.model';
 import { environment } from '../../../environments/environment';
 
 @Injectable({
@@ -12,8 +16,14 @@ export class PaymentService {
 
   constructor(private http: HttpClient) {}
 
-  process(request: ProcessPaymentRequest): Observable<PaymentDTO> {
-    return this.http.post<PaymentDTO>(`${this.apiUrl}/process`, request);
+  process(
+    request: ProcessPaymentRequest,
+    idempotencyKey: string,
+  ): Observable<PaymentDTO> {
+    const headers = new HttpHeaders({ 'Idempotency-Key': idempotencyKey });
+    return this.http.post<PaymentDTO>(`${this.apiUrl}/process`, request, {
+      headers,
+    });
   }
 
   refund(id: string): Observable<PaymentDTO> {
@@ -30,7 +40,19 @@ export class PaymentService {
     );
   }
 
-  getAll(): Observable<PaymentDTO[]> {
-    return this.http.get<PaymentDTO[]>(this.apiUrl);
+  getMine(page = 0, size = 20): Observable<PageResponse<PaymentDTO>> {
+    const params = new HttpParams()
+      .set('page', String(page))
+      .set('size', String(size));
+    return this.http.get<PageResponse<PaymentDTO>>(`${this.apiUrl}/me`, {
+      params,
+    });
+  }
+
+  getAll(page = 0, size = 20): Observable<PageResponse<PaymentDTO>> {
+    const params = new HttpParams()
+      .set('page', String(page))
+      .set('size', String(size));
+    return this.http.get<PageResponse<PaymentDTO>>(this.apiUrl, { params });
   }
 }

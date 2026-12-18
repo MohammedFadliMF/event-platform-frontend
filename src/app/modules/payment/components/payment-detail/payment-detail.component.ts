@@ -1,9 +1,13 @@
 import { Component, OnInit } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PaymentService } from '../../../../core/services/payment.service';
 import { ReservationService } from '../../../../core/services/reservation.service';
 import { AuthService } from '../../../../core/services/auth.service';
-import { PaymentDTO } from '../../../../models/payment.model';
+import { ToastService } from '../../../../core/services/toast.service';
+import { ConfirmDialogService } from '../../../../core/services/confirm-dialog.service';
+import { extractProblemDetailMessage } from '../../../../core/interceptors/http-error.interceptor';
+import { PaymentDTO, PaymentStatus } from '../../../../models/payment.model';
 import { ReservationDTO } from '../../../../models/reservation.model';
 
 @Component({
@@ -22,7 +26,9 @@ export class PaymentDetailComponent implements OnInit {
     private router: Router,
     private paymentService: PaymentService,
     private reservationService: ReservationService,
-    public authService: AuthService
+    public authService: AuthService,
+    private toastService: ToastService,
+    private confirmDialogService: ConfirmDialogService
   ) {}
 
   ngOnInit(): void {
@@ -61,19 +67,25 @@ export class PaymentDetailComponent implements OnInit {
     });
   }
 
-  refundPayment(): void {
-    if (this.payment && confirm('Are you sure you want to refund this payment?')) {
-      this.paymentService.refund(this.payment.id).subscribe({
-        next: () => {
-          alert('Payment refunded successfully');
-          this.loadPayment(this.payment!.id);
-        },
-        error: (err) => {
-          alert('Failed to refund payment');
-          console.error('Error:', err);
-        }
-      });
-    }
+  async refundPayment(): Promise<void> {
+    if (!this.payment) return;
+    const confirmed = await this.confirmDialogService.confirm({
+      title: 'Refund Payment',
+      message: 'Are you sure you want to refund this payment?',
+      confirmLabel: 'Refund',
+      danger: true
+    });
+    if (!confirmed) return;
+
+    this.paymentService.refund(this.payment.id).subscribe({
+      next: () => {
+        this.toastService.showSuccess('Payment refunded successfully');
+        this.loadPayment(this.payment!.id);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.toastService.showError(extractProblemDetailMessage(err));
+      }
+    });
   }
 
   goBack(): void {
@@ -86,11 +98,12 @@ export class PaymentDetailComponent implements OnInit {
     }
   }
 
-  getStatusClass(status: string): string {
-    const classes: any = {
-      'COMPLETED': 'badge-success',
-      'FAILED': 'badge-danger',
-      'REFUNDED': 'badge-warning'
+  getStatusClass(status: PaymentStatus): string {
+    const classes: Record<PaymentStatus, string> = {
+      COMPLETED: 'badge-success',
+      PENDING: 'badge-warning',
+      FAILED: 'badge-danger',
+      REFUNDED: 'badge-warning'
     };
     return classes[status] || 'badge-info';
   }

@@ -1,8 +1,13 @@
 import { Component, OnInit } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { EventService } from '../../../../core/services/event.service';
 import { TicketTypeService } from '../../../../core/services/ticket-type.service';
+import { ToastService } from '../../../../core/services/toast.service';
+import { ConfirmDialogService } from '../../../../core/services/confirm-dialog.service';
+import { extractProblemDetailMessage } from '../../../../core/interceptors/http-error.interceptor';
+import { fromLocalInputValue, toLocalInputValue } from '../../../../core/utils/date-utils';
 import { EventDTO } from '../../../../models/event.model';
 import { TicketTypeDTO } from '../../../../models/ticket-type.model';
 import { AuthService } from '../../../../core/services/auth.service';
@@ -28,7 +33,9 @@ export class EventDetailComponent implements OnInit {
     private fb: FormBuilder,
     private eventService: EventService,
     private ticketTypeService: TicketTypeService,
-    public authService: AuthService
+    public authService: AuthService,
+    private toastService: ToastService,
+    private confirmDialogService: ConfirmDialogService
   ) {
     const now = new Date();
     const nextMonth = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
@@ -37,8 +44,8 @@ export class EventDetailComponent implements OnInit {
       description: [''],
       price: [0, [Validators.required, Validators.min(0)]],
       quota: [10, [Validators.required, Validators.min(1)]],
-      saleStart: [now.toISOString().slice(0, 16), Validators.required],
-      saleEnd: [nextMonth.toISOString().slice(0, 16), Validators.required],
+      saleStart: [toLocalInputValue(now), Validators.required],
+      saleEnd: [toLocalInputValue(nextMonth), Validators.required],
       minPerOrder: [1, [Validators.required, Validators.min(1)]],
       maxPerOrder: [10, [Validators.required, Validators.min(1)]]
     });
@@ -89,8 +96,8 @@ export class EventDetailComponent implements OnInit {
       description: '',
       price: 0,
       quota: 10,
-      saleStart: now.toISOString().slice(0, 16),
-      saleEnd: nextMonth.toISOString().slice(0, 16),
+      saleStart: toLocalInputValue(now),
+      saleEnd: toLocalInputValue(nextMonth),
       minPerOrder: 1,
       maxPerOrder: 10
     });
@@ -104,8 +111,8 @@ export class EventDetailComponent implements OnInit {
       description: tt.description || '',
       price: tt.price,
       quota: tt.quota,
-      saleStart: tt.saleStart ? tt.saleStart.slice(0, 16) : '',
-      saleEnd: tt.saleEnd ? tt.saleEnd.slice(0, 16) : '',
+      saleStart: toLocalInputValue(tt.saleStart),
+      saleEnd: toLocalInputValue(tt.saleEnd),
       minPerOrder: tt.minPerOrder,
       maxPerOrder: tt.maxPerOrder
     });
@@ -116,15 +123,14 @@ export class EventDetailComponent implements OnInit {
     if (!this.event || this.ticketTypeForm.invalid) return;
     this.savingTicketType = true;
     const val = this.ticketTypeForm.value;
-    const toIso = (s: string) => (s && s.length === 16 ? `${s}:00` : s);
 
     const payload = {
       name: val.name,
       description: val.description,
       price: Number(val.price),
       quota: Number(val.quota),
-      saleStart: toIso(val.saleStart),
-      saleEnd: toIso(val.saleEnd),
+      saleStart: fromLocalInputValue(val.saleStart),
+      saleEnd: fromLocalInputValue(val.saleEnd),
       minPerOrder: Number(val.minPerOrder),
       maxPerOrder: Number(val.maxPerOrder)
     };
@@ -141,21 +147,30 @@ export class EventDetailComponent implements OnInit {
         this.loadTicketTypes(this.event!.id);
         this.loadEvent(this.event!.id);
       },
-      error: (err) => {
+      error: (err: HttpErrorResponse) => {
         this.savingTicketType = false;
-        alert(err?.error?.detail || err?.error?.message || 'Failed to save ticket type');
+        this.toastService.showError(extractProblemDetailMessage(err));
       }
     });
   }
 
-  deactivateTicketType(typeId: number): void {
-    if (!this.event || !confirm('Deactivate this ticket type?')) return;
+  async deactivateTicketType(typeId: number): Promise<void> {
+    if (!this.event) return;
+    const confirmed = await this.confirmDialogService.confirm({
+      title: 'Deactivate Ticket Type',
+      message: 'Deactivate this ticket type?',
+      confirmLabel: 'Deactivate',
+      danger: true
+    });
+    if (!confirmed) return;
+
     this.ticketTypeService.deactivate(this.event.id, typeId).subscribe({
       next: () => {
+        this.toastService.showSuccess('Ticket type deactivated');
         this.loadTicketTypes(this.event!.id);
         this.loadEvent(this.event!.id);
       },
-      error: (err) => alert(err?.error?.detail || 'Failed to deactivate ticket type')
+      error: (err: HttpErrorResponse) => this.toastService.showError(extractProblemDetailMessage(err))
     });
   }
 
@@ -173,19 +188,25 @@ export class EventDetailComponent implements OnInit {
     }
   }
 
-  deleteEvent(): void {
-    if (this.event && confirm('Are you sure you want to delete this event?')) {
-      this.eventService.delete(this.event.id).subscribe({
-        next: () => {
-          alert('Event deleted successfully');
-          this.router.navigate(['/events']);
-        },
-        error: (err) => {
-          alert('Failed to delete event');
-          console.error('Error deleting event:', err);
-        }
-      });
-    }
+  async deleteEvent(): Promise<void> {
+    if (!this.event) return;
+    const confirmed = await this.confirmDialogService.confirm({
+      title: 'Delete Event',
+      message: 'Are you sure you want to delete this event?',
+      confirmLabel: 'Delete',
+      danger: true
+    });
+    if (!confirmed) return;
+
+    this.eventService.delete(this.event.id).subscribe({
+      next: () => {
+        this.toastService.showSuccess('Event deleted successfully');
+        this.router.navigate(['/events']);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.toastService.showError(extractProblemDetailMessage(err));
+      }
+    });
   }
 
   goBack(): void {

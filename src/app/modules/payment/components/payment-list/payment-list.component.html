@@ -28,12 +28,12 @@
             <code>#{{ payment.id }}</code>
           </td>
           <td *ngIf="authService.isAdmin()">
-            <code>{{ payment.userId || '-' }}</code>
+            <code>{{ payment.userKeycloakId || '-' }}</code>
           </td>
           <td>
             <code>#{{ payment.reservationId }}</code>
           </td>
-          <td class="amount-cell">${{ payment.amount }}</td>
+          <td class="amount-cell">{{ payment.amount }} {{ payment.currency || 'MAD' }}</td>
           <td>
             <div class="payment-method">
               <span class="material-icons">{{ getMethodIcon(payment.paymentMethod) }}</span>

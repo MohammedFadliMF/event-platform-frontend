@@ -64,8 +64,9 @@ export class DashboardComponent implements OnInit {
     });
 
     if (this.authService.isAdmin()) {
-      this.paymentService.getAll().subscribe({
-        next: (payments) => {
+      this.paymentService.getAll(0, 100).subscribe({
+        next: (page) => {
+          const payments = page.content ?? [];
           this.totalRevenue = payments
             .filter((p) => p.status === 'COMPLETED')
             .reduce((sum, p) => sum + p.amount, 0);

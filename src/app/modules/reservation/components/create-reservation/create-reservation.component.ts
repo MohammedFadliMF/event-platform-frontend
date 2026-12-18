@@ -1,9 +1,12 @@
 import { Component, OnInit } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { EventService } from '../../../../core/services/event.service';
 import { TicketTypeService } from '../../../../core/services/ticket-type.service';
 import { ReservationService } from '../../../../core/services/reservation.service';
+import { ToastService } from '../../../../core/services/toast.service';
+import { extractProblemDetailMessage } from '../../../../core/interceptors/http-error.interceptor';
 import { EventDTO } from '../../../../models/event.model';
 import { TicketTypeDTO } from '../../../../models/ticket-type.model';
 
@@ -26,7 +29,8 @@ export class CreateReservationComponent implements OnInit {
     private ticketTypeService: TicketTypeService,
     private reservationService: ReservationService,
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    private toastService: ToastService
   ) {
     this.reservationForm = this.fb.group({
       eventId: ['', Validators.required],
@@ -144,18 +148,17 @@ export class CreateReservationComponent implements OnInit {
     const val = this.reservationForm.value;
     this.reservationService.create({
       eventId: Number(val.eventId),
-      items: val.items.map((i: any) => ({
+      items: (val.items as Array<{ ticketTypeId: number | string; quantity: number | string }>).map((i) => ({
         ticketTypeId: Number(i.ticketTypeId),
         quantity: Number(i.quantity)
       }))
     }).subscribe({
       next: (reservation) => {
-        alert('Reservation created successfully!');
+        this.toastService.showSuccess('Reservation created successfully!');
         this.router.navigate(['/reservations', reservation.id]);
       },
-      error: (err) => {
-        alert(err?.error?.detail || err?.error?.message || 'Failed to create reservation');
-        console.error('Error creating reservation:', err);
+      error: (err: HttpErrorResponse) => {
+        this.toastService.showError(extractProblemDetailMessage(err));
         this.loading = false;
       }
     });

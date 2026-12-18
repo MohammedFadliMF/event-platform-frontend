@@ -29,8 +29,14 @@ export class EventService {
       location: request.location,
       capacity: Number(request.totalTickets),
       price: Number(request.price),
-      vipPrice: request.vipPrice != null && request.vipPrice !== ('' as any) ? Number(request.vipPrice) : null,
-      earlyBirdPrice: request.earlyBirdPrice != null && request.earlyBirdPrice !== ('' as any) ? Number(request.earlyBirdPrice) : null,
+      vipPrice:
+        request.vipPrice != null && String(request.vipPrice) !== ''
+          ? Number(request.vipPrice)
+          : null,
+      earlyBirdPrice:
+        request.earlyBirdPrice != null && String(request.earlyBirdPrice) !== ''
+          ? Number(request.earlyBirdPrice)
+          : null,
       categoryIds: request.categoryId ? [Number(request.categoryId)] : [],
     };
     if (includeStatus) {
@@ -97,11 +103,5 @@ export class EventService {
     return this.http
       .post<any[]>(`${this.apiUrl}/search`, request)
       .pipe(map((events) => events.map((e) => this.fromBackendEvent(e))));
-  }
-
-  updateTickets(id: string, availableTickets: number): Observable<EventDTO> {
-    return this.http.patch<EventDTO>(`${this.apiUrl}/${id}/tickets`, null, {
-      params: { quantity: String(availableTickets) },
-    });
   }
 }
